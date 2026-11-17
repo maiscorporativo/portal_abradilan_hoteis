@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Plane, BedDouble, Ticket, X } from 'lucide-react';
 import type { TrendingPackage } from '../types';
-import { getCurrencySymbol, formatDisplayPrice, getLowestPriceAmount } from '../utils/currency';
+import { getCurrencySymbol, formatDisplayPrice, getLowestPriceAmount, isPackageOnRequest } from '../utils/currency';
 
 /* ── Helper: detail row ─────────────────────────────────────── */
 function DetailRow({ icon, title, text }: { icon: React.ReactNode; title: string; text: string }) {
@@ -195,7 +195,7 @@ export default function PackageModal({ isOpen, onClose, pkg }: PackageModalProps
               <div style={{ fontSize: 30, fontWeight: 800, color: '#002042', margin: '0 0 4px', lineHeight: 1.1 }}>
                 {getLowestPriceAmount(pkg)}
               </div>
-              <span style={{ fontSize: 12, color: '#9ca3af' }}>por pessoa</span>
+              {!isPackageOnRequest(pkg) && <span style={{ fontSize: 12, color: '#9ca3af' }}>por pessoa</span>}
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 24 }}>
                 <a

@@ -919,6 +919,10 @@ function PackageCard({ pkg, index, total, trendingCount, categories, onUpdate, o
                            <Field label="Rótulo (ex: Valor por pessoa)" icon={<Tag size={11} />} value={c.overrideLabel || ''} onChange={v => { const n=[...cats]; n[i]={...n[i], overrideLabel: v}; updateCats(n); }} />
                            <Field label="Sub-valor (ex: 150,00)" icon={<DollarSign size={11} />} value={c.overridePrice || ''} onChange={v => { const n=[...cats]; n[i]={...n[i], overridePrice: v}; updateCats(n); }} />
                            <Field label="Tag (ex: ÚLTIMAS VAGAS)" icon={<Award size={11} />} value={c.tag || ''} onChange={v => { const n=[...cats]; n[i]={...n[i], tag: v}; updateCats(n); }} />
+                           <label style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, fontWeight: 700, color: c.onRequest ? '#F78A2D' : '#a3a3a3', cursor: 'pointer', background: '#00152c', border: '1px solid ' + (c.onRequest ? '#F78A2D' : '#004080'), borderRadius: 7, padding: '9px 12px' }}>
+                             <input type="checkbox" checked={!!c.onRequest} onChange={e => { const n=[...cats]; n[i]={...n[i], onRequest: e.target.checked}; updateCats(n); }} style={{ accentColor: '#F78A2D', width: 15, height: 15, cursor: 'pointer' }} />
+                             Exibir "Sob Consulta" no lugar do valor
+                           </label>
                         </div>
                       </div>
                     ))}

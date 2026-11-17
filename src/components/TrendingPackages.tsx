@@ -4,7 +4,7 @@ import type { TrendingPackage } from '../types';
 import Reveal from './Reveal';
 import PackageModal from './PackageModal';
 import { useContentConfig } from '../hooks/useContentConfig';
-import { getCurrencySymbol, formatDisplayPrice, getLowestPriceAmount } from '../utils/currency';
+import { getCurrencySymbol, formatDisplayPrice, getLowestPriceAmount, isPackageOnRequest } from '../utils/currency';
 
 
 
@@ -93,7 +93,7 @@ export default function TrendingPackages() {
                     <div>{pkg.date} | {pkg.loc}</div>
                   </div>
                   <div className="border-t border-neutral-100 pt-4 flex flex-col">
-                    <span className="text-[11px] text-neutral-500 uppercase tracking-wider font-semibold">Pacotes a partir de</span>
+                    <span className="text-[11px] text-neutral-500 uppercase tracking-wider font-semibold">{isPackageOnRequest(pkg) ? 'Valores' : 'Pacotes a partir de'}</span>
                     <div className="flex items-center justify-between mt-1">
                       <span className="font-semibold text-lg">{getLowestPriceAmount(pkg)}</span>
                       <button

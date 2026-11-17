@@ -10,7 +10,7 @@ import { useContentConfig } from '../hooks/useContentConfig';
 import { GLOBAL_MAUTIC_FORM } from '../components/GlobalMauticForm';
 import HotelPreferenceCTA from '../components/HotelPreferenceCTA';
 import type { TrendingPackage } from '../types';
-import { getLowestPriceAmount } from '../utils/currency';
+import { getLowestPriceAmount, isPackageOnRequest, isCategoryOnRequest, ON_REQUEST_LABEL } from '../utils/currency';
 
 // Helper to convert YouTube URL to Embed URL
 const getYoutubeEmbedUrl = (url: string) => {
@@ -519,17 +519,23 @@ function ComodidadesDetailSection({ pkg, opcoes, isMobile }: { pkg: any, opcoes:
 
       {cats.length > 0 && (
         <div style={{ width: isMobile ? '100%' : '360px', flexShrink: 0, background: '#00152c', borderRadius: 32, padding: isMobile ? '40px 20px' : '40px', border: '1px solid #003366', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-          <h4 style={{ fontSize: 14, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.1em', color: '#888', margin: '0 0 32px', textAlign: 'center' }}>A partir de:</h4>
+          <h4 style={{ fontSize: 14, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.1em', color: '#888', margin: '0 0 32px', textAlign: 'center' }}>{cats.every(isCategoryOnRequest) ? 'Valores:' : 'A partir de:'}</h4>
           
           <div style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
             {cats.map((cat, idx) => (
               <div key={idx} style={{ paddingBottom: idx < cats.length - 1 ? 32 : 0, borderBottom: idx < cats.length - 1 ? '1px solid #002a5c' : 'none', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                 <div style={{ fontSize: 13, color: '#aaa', marginBottom: 8, width: '100%', textAlign: 'center', fontWeight: 600 }}>{cat.name}</div>
-                <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: 8, marginBottom: 8 }}>
-                  <span style={{ fontSize: 16, fontWeight: 600, color: '#F78A2D' }}>{moeda}</span>
-                  <span style={{ fontSize: 32, fontFamily: '"Outfit", sans-serif', fontWeight: 600, color: '#fff' }}>{formatPriceVal(cat.price)}</span>
-                </div>
-                {cat.overridePrice && (
+                {isCategoryOnRequest(cat) ? (
+                  <div style={{ marginBottom: 8 }}>
+                    <span style={{ fontSize: 26, fontFamily: '"Outfit", sans-serif', fontWeight: 600, color: '#fff' }}>{ON_REQUEST_LABEL}</span>
+                  </div>
+                ) : (
+                  <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: 8, marginBottom: 8 }}>
+                    <span style={{ fontSize: 16, fontWeight: 600, color: '#F78A2D' }}>{moeda}</span>
+                    <span style={{ fontSize: 32, fontFamily: '"Outfit", sans-serif', fontWeight: 600, color: '#fff' }}>{formatPriceVal(cat.price)}</span>
+                  </div>
+                )}
+                {cat.overridePrice && !isCategoryOnRequest(cat) && (
                   <div style={{ fontSize: 12, color: '#888', marginBottom: 12 }}>{cat.overrideLabel} <strong>{cat.overridePrice}</strong></div>
                 )}
                 {cat.tag && (
@@ -1083,7 +1089,7 @@ export default function PackageLP() {
         <div style={{ width: '100%', padding: '0 20px', zIndex: 10, marginTop: 50 }}>
           <div style={{ maxWidth: 1200, margin: '0 auto', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '24px 20px' }}>
             {[
-              { titulo: 'PACOTES DE HOSPEDAGEM', valor: `A partir de ${getLowestPriceAmount(pkg)}`, icone: <Ticket size={24} color="#F78A2D" />, badgeImg: pkg.badgeImg },
+              { titulo: 'PACOTES DE HOSPEDAGEM', valor: isPackageOnRequest(pkg) ? ON_REQUEST_LABEL : `A partir de ${getLowestPriceAmount(pkg)}`, icone: <Ticket size={24} color="#F78A2D" />, badgeImg: pkg.badgeImg },
               { titulo: 'Café da Manhã', valor: pkg.breakfast, icone: <Coffee size={24} color="#F78A2D" /> },
               { titulo: 'Deslocamento', valor: pkg.distanceCenterNorte, icone: <MapPin size={24} color="#F78A2D" /> },
               { titulo: 'Salas', valor: pkg.trainingRooms, icone: <Briefcase size={24} color="#F78A2D" /> },
