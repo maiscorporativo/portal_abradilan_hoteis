@@ -540,11 +540,15 @@ function ComodidadesDetailSection({ pkg, opcoes, isMobile }: { pkg: any, opcoes:
                 )}
                 {cat.tag && (
                   <div style={{ display: 'inline-block', background: 'rgba(247, 138, 45, 0.1)', color: '#F78A2D', padding: '4px 12px', borderRadius: '6px', fontSize: '11px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                    {cat.tag.toLowerCase().includes('vaga') ? '⏰' : '🔥'} {cat.tag}
+                    {cat.tag}
                   </div>
                 )}
               </div>
             ))}
+
+            <p style={{ fontSize: 11, color: '#888', lineHeight: 1.5, textAlign: 'center', margin: 0 }}>
+              Preços e condições sujeitos a disponibilidade e alterações sem prévio aviso.
+            </p>
 
             {(pkg.minNights || pkg.validFrom || pkg.validTo) && (
               <div style={{ marginTop: 8, padding: 20, background: 'rgba(255,255,255,0.03)', borderRadius: 12, border: '1px solid rgba(255,255,255,0.05)' }}>
