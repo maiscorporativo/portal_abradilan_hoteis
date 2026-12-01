@@ -31,9 +31,9 @@ const irParaFormulario = () => document.getElementById('formulario')?.scrollInto
 function Logos({ className = '' }: { className?: string }) {
   return (
     <div className={`flex items-center gap-5 sm:gap-7 ${className}`}>
-      <img src="/logo_mais_branco.png" alt="Mais Corporativo" className="h-9 w-auto sm:h-11" />
-      <span className="h-10 w-px bg-white/25 sm:h-12" />
-      <img src="/conexao_2027_color.png" alt="ABRADILAN Conexão Farma 2027" className="h-14 w-auto sm:h-[70px]" />
+      <img src="/logo_mais_colorida.png" alt="Mais Corporativo" className="h-11 w-auto sm:h-14 lg:h-[64px]" />
+      <span className="h-12 w-px bg-white/25 sm:h-16 lg:h-[72px]" />
+      <img src="/conexao_2027_color.png" alt="ABRADILAN Conexão Farma 2027" className="h-[72px] w-auto sm:h-[92px] lg:h-[104px]" />
     </div>
   );
 }
@@ -52,7 +52,7 @@ function Foto({ id, alt, className = '', w = 1200 }: { id: string; alt: string; 
 
 export default function OrcamentoLP() {
   return (
-    <div className="lp-orcamento relative min-h-screen overflow-x-clip bg-[#020814] text-white selection:bg-[#D9B98A] selection:text-[#020814]">
+    <div className="lp-orcamento relative min-h-screen overflow-x-clip bg-[#020814] text-white selection:bg-[#F78A2D] selection:text-[#020814]">
       <style>{`
         .lp-orcamento .lp-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 12px; }
         .lp-orcamento .lp-cta { transition: transform .2s ease, filter .2s ease, box-shadow .2s ease; }
@@ -88,29 +88,29 @@ export default function OrcamentoLP() {
           <Logos />
           <div className="hidden items-center gap-6 md:flex">
             <p className="text-right text-[11px] font-semibold uppercase leading-relaxed tracking-[0.24em] text-white/60">
-              Agência de viagens oficial<br /><span className="text-[#E5C99D]">ABRADILAN</span>
+              Agência de viagens oficial<br /><span className="text-[#F78A2D]">ABRADILAN</span>
             </p>
             <button
               type="button" onClick={irParaFormulario}
-              className="rounded-full border border-white/25 bg-white/[0.06] px-5 py-2.5 text-[12px] font-bold uppercase tracking-[0.14em] backdrop-blur-md transition hover:border-[#E5C99D] hover:bg-white/10"
+              className="rounded-full border border-white/25 bg-white/[0.06] px-5 py-2.5 text-[12px] font-bold uppercase tracking-[0.14em] backdrop-blur-md transition hover:border-[#F78A2D] hover:bg-white/10"
             >
               Solicitar orçamento
             </button>
           </div>
         </header>
 
-        <div className="relative z-10 mx-auto grid max-w-[1320px] items-start gap-12 px-5 pb-24 pt-14 sm:px-10 lg:grid-cols-[minmax(0,1fr)_520px] lg:gap-16 lg:pt-24 xl:grid-cols-[minmax(0,1fr)_540px]">
+        <div className="relative z-10 mx-auto grid max-w-[1320px] items-start gap-12 px-5 pb-24 pt-8 sm:px-10 lg:grid-cols-[minmax(0,1fr)_520px] lg:gap-16 lg:pt-10 xl:grid-cols-[minmax(0,1fr)_540px]">
           {/* texto */}
           <div className="lg:sticky lg:top-16">
-            <p className="lp-rise mb-8 flex items-center gap-4 whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.2em] text-[#E5C99D] sm:text-[11px] sm:tracking-[0.34em]" style={{ animationDelay: '.1s' }}>
-              <span className="h-px w-12 bg-[#E5C99D]" /> Hospedagem oficial · São Paulo
+            <p className="lp-rise mb-8 flex items-center gap-4 whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.2em] text-[#F78A2D] sm:text-[11px] sm:tracking-[0.34em]" style={{ animationDelay: '.1s' }}>
+              <span className="h-px w-12 bg-[#F78A2D]" /> Hospedagem oficial · São Paulo
             </p>
 
             <h1 className="lp-rise font-sans" style={{ animationDelay: '.2s' }}>
               <span className="block text-[2.9rem] font-extralight uppercase leading-[0.95] tracking-[-0.02em] sm:text-[4.4rem] xl:text-[5rem]">
                 Hospedagem
               </span>
-              <span className="lp-serif mt-2 block text-[2.6rem] italic leading-[1.05] text-[#E5C99D] sm:text-[4rem] xl:text-[4.6rem]">
+              <span className="lp-serif mt-2 block text-[2.6rem] italic leading-[1.05] text-[#F78A2D] sm:text-[4rem] xl:text-[4.6rem]">
                 Conexão Farma&nbsp;2027
               </span>
             </h1>
@@ -122,14 +122,14 @@ export default function OrcamentoLP() {
 
             <div className="lp-rise mt-10 flex max-w-[38rem] flex-col gap-3 sm:flex-row" style={{ animationDelay: '.5s' }}>
               <div className="flex shrink-0 items-center gap-3.5 rounded-2xl border border-white/15 bg-white/[0.06] px-5 py-4 backdrop-blur-xl">
-                <CalendarDays size={20} strokeWidth={1.5} className="shrink-0 text-[#E5C99D]" />
+                <CalendarDays size={20} strokeWidth={1.5} className="shrink-0 text-[#F78A2D]" />
                 <div>
                   <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-white/50">Data</p>
                   <p className="mt-0.5 whitespace-nowrap text-[15px] font-semibold">{EVENT_DATE}</p>
                 </div>
               </div>
               <div className="flex flex-1 items-center gap-3.5 rounded-2xl border border-white/15 bg-white/[0.06] px-5 py-4 backdrop-blur-xl">
-                <MapPin size={20} strokeWidth={1.5} className="shrink-0 text-[#E5C99D]" />
+                <MapPin size={20} strokeWidth={1.5} className="shrink-0 text-[#F78A2D]" />
                 <div>
                   <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-white/50">Local</p>
                   <p className="mt-0.5 text-[15px] font-semibold">{EVENT_VENUE}</p>
@@ -158,7 +158,7 @@ export default function OrcamentoLP() {
               {[...FAIXA, ...FAIXA].map((t, i) => (
                 <span key={i} className="flex items-center">
                   <span className="lp-serif whitespace-nowrap px-8 text-2xl italic text-white/80 sm:text-[1.7rem]">{t}</span>
-                  <span className="text-[#E5C99D]">✦</span>
+                  <span className="text-[#F78A2D]">✦</span>
                 </span>
               ))}
             </div>
@@ -170,11 +170,11 @@ export default function OrcamentoLP() {
       <section className="relative z-10 mx-auto max-w-[1320px] px-5 py-24 sm:px-10 lg:py-32">
         <Reveal className="mb-14 grid gap-6 lg:grid-cols-[1fr_1fr] lg:items-end">
           <div>
-            <p className="mb-5 flex items-center gap-4 text-[11px] font-semibold uppercase tracking-[0.34em] text-[#E5C99D]">
-              <span className="h-px w-12 bg-[#E5C99D]" /> A experiência
+            <p className="mb-5 flex items-center gap-4 text-[11px] font-semibold uppercase tracking-[0.34em] text-[#F78A2D]">
+              <span className="h-px w-12 bg-[#F78A2D]" /> A experiência
             </p>
             <h2 className="text-[2.4rem] font-extralight uppercase leading-[1] tracking-[-0.02em] sm:text-[3.6rem]">
-              Cada detalhe, <span className="lp-serif normal-case italic text-[#E5C99D]">resolvido</span>
+              Cada detalhe, <span className="lp-serif normal-case italic text-[#F78A2D]">resolvido</span>
             </h2>
           </div>
           <p className="max-w-md text-[16px] font-light leading-relaxed text-white/60 lg:justify-self-end">
@@ -196,8 +196,8 @@ export default function OrcamentoLP() {
 
           <Reveal className="md:col-span-2">
             <div className="flex h-full items-center gap-6 rounded-[22px] border border-white/10 bg-gradient-to-br from-[#0E2142] to-[#061227] p-7">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-[#E5C99D]/40">
-                <ConciergeBell size={24} strokeWidth={1.4} className="text-[#E5C99D]" />
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-[#F78A2D]/40">
+                <ConciergeBell size={24} strokeWidth={1.4} className="text-[#F78A2D]" />
               </div>
               <div>
                 <p className="text-xl font-semibold">Consultor dedicado</p>
@@ -214,7 +214,7 @@ export default function OrcamentoLP() {
 
           <Reveal>
             <div className="flex h-full flex-col justify-between rounded-[22px] border border-white/10 bg-white/[0.03] p-7">
-              <Plane size={24} strokeWidth={1.4} className="text-[#E5C99D]" />
+              <Plane size={24} strokeWidth={1.4} className="text-[#F78A2D]" />
               <div>
                 <p className="text-xl font-semibold">Aéreo e transfer</p>
                 <p className="mt-1.5 text-sm leading-relaxed text-white/60">Toda a logística da viagem no mesmo atendimento.</p>
@@ -226,7 +226,7 @@ export default function OrcamentoLP() {
             <div className="relative h-full min-h-[220px]">
               <Foto id={FOTO.cidade} alt="São Paulo vista do alto" w={1800} />
               <div className="absolute bottom-0 left-0 flex items-end gap-4 p-7">
-                <MapPin size={22} strokeWidth={1.5} className="mb-1 text-[#E5C99D]" />
+                <MapPin size={22} strokeWidth={1.5} className="mb-1 text-[#F78A2D]" />
                 <div>
                   <p className="lp-serif text-3xl italic">São Paulo</p>
                   <p className="mt-1 text-sm text-white/70">{EVENT_VENUE} · {EVENT_DATE}</p>
@@ -236,8 +236,8 @@ export default function OrcamentoLP() {
           </Reveal>
 
           <Reveal>
-            <div className="flex h-full flex-col justify-between rounded-[22px] border border-[#E5C99D]/25 bg-gradient-to-br from-[#E5C99D]/[0.12] to-transparent p-7">
-              <ShieldCheck size={24} strokeWidth={1.4} className="text-[#E5C99D]" />
+            <div className="flex h-full flex-col justify-between rounded-[22px] border border-[#F78A2D]/25 bg-gradient-to-br from-[#F78A2D]/[0.12] to-transparent p-7">
+              <ShieldCheck size={24} strokeWidth={1.4} className="text-[#F78A2D]" />
               <div>
                 <p className="text-xl font-semibold">Agência oficial</p>
                 <p className="mt-1.5 text-sm leading-relaxed text-white/60">Mais Corporativo, agência de viagens oficial da ABRADILAN.</p>
@@ -252,14 +252,14 @@ export default function OrcamentoLP() {
         <div className="mx-auto max-w-[1320px] px-5 py-24 sm:px-10 lg:py-28">
           <Reveal className="mb-16 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <h2 className="text-[2.4rem] font-extralight uppercase leading-[1] tracking-[-0.02em] sm:text-[3.6rem]">
-              Como <span className="lp-serif normal-case italic text-[#E5C99D]">funciona</span>
+              Como <span className="lp-serif normal-case italic text-[#F78A2D]">funciona</span>
             </h2>
             <p className="max-w-sm text-[15px] font-light text-white/55">Três passos entre o seu pedido e a sua estadia confirmada.</p>
           </Reveal>
           <div className="grid gap-px overflow-hidden rounded-[22px] border border-white/10 bg-white/10 md:grid-cols-3">
             {PASSOS.map(p => (
               <Reveal key={p.n} className="bg-[#020814] p-8 lg:p-10">
-                <span className="lp-serif block text-[4.5rem] italic leading-none text-[#E5C99D]/90">{p.n}</span>
+                <span className="lp-serif block text-[4.5rem] italic leading-none text-[#F78A2D]/90">{p.n}</span>
                 <p className="mt-8 text-xl font-semibold">{p.titulo}</p>
                 <p className="mt-3 text-[15px] leading-relaxed text-white/55">{p.texto}</p>
               </Reveal>
@@ -273,10 +273,10 @@ export default function OrcamentoLP() {
         <img src={u(FOTO.final, 2400)} alt="" loading="lazy" className="absolute inset-0 -z-10 h-full w-full object-cover [filter:brightness(.38)_saturate(.75)]" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[#020814] via-[#020814]/40 to-[#020814]" />
         <Reveal className="mx-auto max-w-4xl px-5 py-32 text-center sm:px-10 lg:py-40">
-          <p className="mb-6 text-[11px] font-semibold uppercase tracking-[0.34em] text-[#E5C99D]">16 · 17 · 18 de março de 2027</p>
+          <p className="mb-6 text-[11px] font-semibold uppercase tracking-[0.34em] text-[#F78A2D]">16 · 17 · 18 de março de 2027</p>
           <h2 className="text-[2.5rem] font-extralight uppercase leading-[1] tracking-[-0.02em] sm:text-[4.4rem]">
             Garanta sua estadia
-            <span className="lp-serif mt-2 block normal-case italic text-[#E5C99D]">com antecedência</span>
+            <span className="lp-serif mt-2 block normal-case italic text-[#F78A2D]">com antecedência</span>
           </h2>
           <p className="mx-auto mt-7 max-w-xl text-[17px] font-light leading-relaxed text-white/70">
             Nas datas do evento, a procura por hotéis na região do Expo Center Norte aumenta.

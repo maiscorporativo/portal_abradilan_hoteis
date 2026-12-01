@@ -178,7 +178,7 @@ function PhoneInput({ value, onChange }: { value: string; onChange: (v: string) 
 }
 
 /* ── Campos do formulário premium (LP /orcamento) ─────────────── */
-const GOLD = '#D9B98A';
+const GOLD = '#F78A2D'; // laranja da paleta Mais Corporativo
 
 function PField({
   label, type = 'text', autoComplete, value, onChange, required, min, prefix, format, alwaysRaised,
@@ -197,7 +197,7 @@ function PField({
           display: 'flex', alignItems: 'center', gap: 6,
           background: focused ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.035)',
           border: `1px solid ${focused ? GOLD : 'rgba(255,255,255,0.10)'}`,
-          boxShadow: focused ? '0 0 0 4px rgba(217,185,138,0.10)' : 'none',
+          boxShadow: focused ? '0 0 0 4px rgba(247,138,45,0.10)' : 'none',
           borderRadius: 14, padding: '24px 16px 9px', minHeight: 60, boxSizing: 'border-box',
           transition: 'border-color .2s, box-shadow .2s, background .2s', cursor: 'text',
         }}
@@ -240,7 +240,7 @@ function PChoice({ label, value, onChange, options }: {
               position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
               minHeight: 46, padding: '0 10px', borderRadius: 12, cursor: 'pointer', fontSize: 14, fontWeight: 600, textAlign: 'center',
               border: `1px solid ${on ? GOLD : 'rgba(255,255,255,0.10)'}`,
-              background: on ? 'rgba(217,185,138,0.12)' : 'rgba(255,255,255,0.03)',
+              background: on ? 'rgba(247,138,45,0.12)' : 'rgba(255,255,255,0.03)',
               color: on ? '#fff' : 'rgba(255,255,255,0.6)', transition: 'all .18s',
             }}>
               {/* radio nativo invisível: mantém a validação "required" do navegador */}
@@ -265,7 +265,7 @@ function PStep({ n, title }: { n: string; title: string }) {
     <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 8 }}>
       <span style={{ fontFamily: '"Playfair Display", serif', fontStyle: 'italic', fontSize: 18, color: GOLD }}>{n}</span>
       <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.22em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.72)' }}>{title}</span>
-      <span style={{ flex: 1, height: 1, background: 'linear-gradient(90deg, rgba(217,185,138,0.35), transparent)' }} />
+      <span style={{ flex: 1, height: 1, background: 'linear-gradient(90deg, rgba(247,138,45,0.35), transparent)' }} />
     </div>
   );
 }
@@ -534,7 +534,7 @@ export default function HotelPreferenceCTA({ variant = 'cta' }: { variant?: 'cta
 
       {status === 'success' ? (
         <div style={{ textAlign: 'center', padding: '48px 8px' }}>
-          <div style={{ width: 76, height: 76, borderRadius: '50%', margin: '0 auto 24px', display: 'flex', alignItems: 'center', justifyContent: 'center', border: `1px solid ${GOLD}`, background: 'rgba(217,185,138,0.08)' }}>
+          <div style={{ width: 76, height: 76, borderRadius: '50%', margin: '0 auto 24px', display: 'flex', alignItems: 'center', justifyContent: 'center', border: `1px solid ${GOLD}`, background: 'rgba(247,138,45,0.08)' }}>
             <CheckCircle2 size={34} color={GOLD} />
           </div>
           <h3 style={{ fontFamily: '"Playfair Display", serif', fontSize: 30, fontWeight: 600, color: '#fff', margin: '0 0 12px' }}>
