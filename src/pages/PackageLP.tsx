@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { useContentConfig } from '../hooks/useContentConfig';
 import { GLOBAL_MAUTIC_FORM } from '../components/GlobalMauticForm';
+import { lerCamposMautic, enviarLeadN8n } from '../utils/n8nLead';
 import HotelPreferenceCTA from '../components/HotelPreferenceCTA';
 import type { TrendingPackage } from '../types';
 import { getLowestPriceAmount, isPackageOnRequest, isCategoryOnRequest, ON_REQUEST_LABEL } from '../utils/currency';
@@ -819,6 +820,9 @@ export default function PackageLP() {
       };
 
       const handleFormSuccess = () => {
+        // n8n: WhatsApp + e-mail de agradecimento ao lead e alerta para a vendedora da vez
+        enviarLeadN8n(lerCamposMautic(form), { origem_lead: `Portal Abradilan · Pacote ${pkg?.title ?? ''}`, hotel: pkg?.title ?? '' });
+
         if (pkg.webhookClint || pkg.webhookClintSegments) {
           const clintData = new URLSearchParams();
           const inputs = form.querySelectorAll('input, select, textarea');

@@ -1,6 +1,7 @@
 import { useState, useId, useEffect, useRef } from 'react';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { GLOBAL_MAUTIC_FORM } from './GlobalMauticForm';
+import { lerCamposMautic, enviarLeadN8n } from '../utils/n8nLead';
 
 const CRM_WEBHOOK = 'https://crm.maiscorporativo.tur.br/api/v1/webhook/464288c3-343a-442c-9541-0189a8bcdfe4';
 
@@ -9,6 +10,11 @@ const CRM_WEBHOOK = 'https://crm.maiscorporativo.tur.br/api/v1/webhook/464288c3-
    formulário principal das LPs de pacote (que usa o mesmo form 31). */
 const CTA_FORM_NAME = 'portalhotelpreferenciacta';
 const CTA_IFRAME_ID = 'mautic_hidden_iframe_hotel_cta';
+/* Versão embutida e simplificada usada na LP /orcamento */
+const INLINE_FORM_NAME = 'portalorcamentohospedagemlp';
+const INLINE_IFRAME_ID = 'mautic_hidden_iframe_orcamento';
+/* Campos obrigatórios no form 31 do Mautic que a versão simplificada não pergunta */
+const NAO_INFORMADO = 'Não informado';
 
 /* ── floating label input ────────────────────────────────────── */
 function FloatInput({
@@ -173,8 +179,13 @@ function PhoneInput({ value, onChange }: { value: string; onChange: (v: string) 
 
 /* ── Card "Não encontrou o hotel de sua preferência?" + modal com o
       formulário completo do Mautic + campo hotel desejado.
-      Usado na home (ContactForm) e nas LPs de pacote (PackageLP). ── */
-export default function HotelPreferenceCTA() {
+      Usado na home (ContactForm) e nas LPs de pacote (PackageLP).
+      variant="inline": formulário direto na página, sem hotel desejado,
+      sem "participará como" e sem acomodação (LP /orcamento). ── */
+export default function HotelPreferenceCTA({ variant = 'cta' }: { variant?: 'cta' | 'inline' }) {
+  const inline = variant === 'inline';
+  const FORM_NAME = inline ? INLINE_FORM_NAME : CTA_FORM_NAME;
+  const IFRAME_ID = inline ? INLINE_IFRAME_ID : CTA_IFRAME_ID;
   const uid = useId();
   const [hotelDesejado, setHotelDesejado] = useState('');
   const [nome, setNome] = useState('');
@@ -198,6 +209,7 @@ export default function HotelPreferenceCTA() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const mauticContainerRef = useRef<HTMLDivElement>(null);
   const pendingCrmRef = useRef<URLSearchParams | null>(null);
+  const pendingN8nRef = useRef<Parameters<typeof enviarLeadN8n> | null>(null);
 
   // Trava o scroll do body enquanto o modal está aberto
   useEffect(() => {
@@ -215,7 +227,7 @@ export default function HotelPreferenceCTA() {
     if (mauticContainerRef.current) {
       // Renomeia o form (atributo, ids e input formName) para o nome exclusivo do CTA
       mauticContainerRef.current.innerHTML = GLOBAL_MAUTIC_FORM
-        .replaceAll('portalpctshospedagemabradilanab2027lp1', CTA_FORM_NAME);
+        .replaceAll('portalpctshospedagemabradilanab2027lp1', FORM_NAME);
 
       const pForm = mauticContainerRef.current.querySelector('form');
       if (pForm) {
@@ -237,12 +249,17 @@ export default function HotelPreferenceCTA() {
             }).catch(err => console.error('Erro CRM:', err));
             pendingCrmRef.current = null;
           }
+          // n8n: WhatsApp + e-mail de agradecimento ao lead e alerta para a vendedora da vez
+          if (pendingN8nRef.current) {
+            enviarLeadN8n(...pendingN8nRef.current);
+            pendingN8nRef.current = null;
+          }
           setStatus('success');
         };
 
         // Intercepta Mautic Success
         (window as any).MauticFormCallback = (window as any).MauticFormCallback || {};
-        (window as any).MauticFormCallback[CTA_FORM_NAME] = {
+        (window as any).MauticFormCallback[FORM_NAME] = {
           onResponse: function (response: any) {
             if (response.success) {
               handleMauticSuccess();
@@ -278,15 +295,35 @@ export default function HotelPreferenceCTA() {
           });
         }
 
-        let iframe = document.getElementById(CTA_IFRAME_ID) as HTMLIFrameElement;
+        // Versão simplificada: cria a opção "Não informado" nos radios obrigatórios
+        // que não são perguntados, para o Mautic aceitar o envio
+        if (inline) {
+          ['pacote', 'tipo_quarto'].forEach(field => {
+            const grp = pForm.querySelector(`div[data-validate="${field}"]`);
+            if (!grp) return;
+            const radio = document.createElement('input');
+            radio.type = 'radio';
+            radio.name = `mauticform[${field}]`;
+            radio.className = 'mauticform-radiogrp-radio';
+            radio.value = NAO_INFORMADO;
+            const row = document.createElement('div');
+            row.className = 'mauticform-radiogrp-row';
+            row.appendChild(radio);
+            const errorMsg = grp.querySelector('.mauticform-errormsg');
+            if (errorMsg) grp.insertBefore(row, errorMsg);
+            else grp.appendChild(row);
+          });
+        }
+
+        let iframe = document.getElementById(IFRAME_ID) as HTMLIFrameElement;
         if (!iframe) {
           iframe = document.createElement('iframe');
-          iframe.id = CTA_IFRAME_ID;
-          iframe.name = CTA_IFRAME_ID;
+          iframe.id = IFRAME_ID;
+          iframe.name = IFRAME_ID;
           iframe.style.display = 'none';
           document.body.appendChild(iframe);
         }
-        pForm.setAttribute('target', CTA_IFRAME_ID);
+        pForm.setAttribute('target', IFRAME_ID);
       }
 
       if (!document.getElementById('mautic-sdk-script')) {
@@ -335,8 +372,8 @@ export default function HotelPreferenceCTA() {
       setInput('email', email);
       // O +55 do PhoneInput é apenas visual; o Mautic valida exigindo o formato internacional
       setInput('whatsapp', telefone ? `+55 ${telefone}` : '');
-      setRadio('pacote', participanteComo);
-      setInput('outros', participanteComo === 'Outros' ? outros : '');
+      setRadio('pacote', inline ? NAO_INFORMADO : participanteComo);
+      setInput('outros', !inline && participanteComo === 'Outros' ? outros : '');
       setInput('cidade_origem', cidadeOrigem);
       setInput('hotel_chegada', hotelChegada);
       setInput('hotel_saida1', hotelSaida);
@@ -344,7 +381,7 @@ export default function HotelPreferenceCTA() {
       setRadio('precisara_de_transfer', transfer);
       setRadio('precisa_de_aereo_ate_sao', aereo);
       setRadio('deseja_receber_mensagens', receberWpp);
-      setRadio('tipo_quarto', acomodacao);
+      setRadio('tipo_quarto', inline ? NAO_INFORMADO : acomodacao);
 
       // Monta o payload do CRM espelhando o form Mautic (igual às LPs de pacote) + hotel_desejado.
       // O envio acontece no MauticFormCallback, após o Mautic confirmar sucesso.
@@ -361,10 +398,13 @@ export default function HotelPreferenceCTA() {
           crmData.append(fieldName, input.value || '');
         }
       });
-      crmData.append('hotel_desejado', hotelDesejado);
+      if (!inline) crmData.append('hotel_desejado', hotelDesejado);
       crmData.append('origem_lead', origemFinal);
       crmData.append('url_conversao', window.location.href);
       pendingCrmRef.current = crmData;
+      pendingN8nRef.current = [lerCamposMautic(mForm), inline
+        ? { origem_lead: 'Portal Abradilan · LP Orçamento' }
+        : { origem_lead: 'Portal Abradilan · Não encontrou o hotel', hotel: hotelDesejado }];
 
       // Dispara o clique nativo do Mautic
       const btn = mForm.querySelector('button[type="submit"]') as HTMLButtonElement;
@@ -375,6 +415,221 @@ export default function HotelPreferenceCTA() {
       setStatus('error');
     }
   };
+
+  const formContent = (
+    <>
+            <h3 style={{ fontSize: 24, fontWeight: 800, color: '#fff', margin: '0 0 10px', textAlign: 'center' }}>
+              {inline ? <>Solicite seu <span style={{ color: '#F78A2D' }}>orçamento</span></> : <>Nos conte sua <span style={{ color: '#F78A2D' }}>preferência</span></>}
+            </h3>
+            <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.6)', margin: '0 0 20px', textAlign: 'center' }}>
+              Preencha os dados abaixo e entraremos em contato com a melhor opção para você.
+            </p>
+            {status === 'success' ? (
+              /* ── success state ── */
+              <div style={{ textAlign: 'center', padding: '32px 0' }}>
+                <div style={{
+                  width: 72, height: 72, borderRadius: '50%',
+                  background: 'rgba(223,254,0,0.12)',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  margin: '0 auto 24px',
+                }}>
+                  <CheckCircle2 size={36} color="#F78A2D" />
+                </div>
+                <h3 style={{ fontSize: 22, fontWeight: 800, color: '#fff', margin: '0 0 10px', letterSpacing: '-0.02em' }}>
+                  Formulário enviado com sucesso!
+                </h3>
+                <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.5)', margin: '0 0 28px', lineHeight: 1.6 }}>
+                  Nossa equipe entrará em contato em breve para montar o pacote ideal para você.
+                </p>
+                {!inline && <button
+                  onClick={() => setIsModalOpen(false)}
+                  style={{
+                    display: 'inline-flex', padding: '12px 24px',
+                    background: 'rgba(255,255,255,0.1)', color: '#fff',
+                    borderRadius: 100, border: 'none', cursor: 'pointer',
+                    fontWeight: 700, fontSize: 13, textTransform: 'uppercase'
+                  }}
+                >
+                  Fechar janela
+                </button>}
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+
+{!inline && (<>
+                <div className="cf-row">
+                  <FloatInput id={`${uid}-hotelDesejado`} label="Nome do hotel desejado" value={hotelDesejado} onChange={setHotelDesejado} required />
+                </div>
+
+</>)}
+
+                {/* row: nome + sobrenome */}
+                <div className="cf-row" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(180px, 100%), 1fr))', gap: 14 }}>
+                  <FloatInput id={`${uid}-nome`} label="Primeiro Nome" autoComplete="given-name" value={nome} onChange={setNome} required />
+                  <FloatInput id={`${uid}-sobrenome`} label="Sobrenome" autoComplete="family-name" value={sobrenome} onChange={setSobrenome} required />
+                </div>
+
+                {/* row: cargo + empresa */}
+                <div className="cf-row" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(180px, 100%), 1fr))', gap: 14 }}>
+                  <FloatInput id={`${uid}-cargo`} label="Cargo" value={cargo} onChange={setCargo} required />
+                  <FloatInput id={`${uid}-empresa`} label="Empresa" value={empresa} onChange={setEmpresa} required />
+                </div>
+
+                {/* row: email + telefone */}
+                <div className="cf-row" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(180px, 100%), 1fr))', gap: 14, alignItems: 'start' }}>
+                  <FloatInput id={`${uid}-email`} label="E-mail" type="email" autoComplete="email" value={email} onChange={setEmail} required />
+                  <PhoneInput value={telefone} onChange={setTelefone} />
+                </div>
+
+{!inline && (<>
+                {/* Participante Como */}
+                <div className="cf-row">
+                  <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.7)', fontWeight: 600, display: 'block', marginBottom: 8 }}>Participará no evento como *</span>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                    {['Distribuidor Associado', 'Distribuidor Não Associado', 'Indústrias', 'Farmacistas', 'Visitantes', 'Outros'].map(opt => (
+                      <label key={opt} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#eee', cursor: 'pointer' }}>
+                        <input type="radio" name={`${uid}-participanteComo`} value={opt} checked={participanteComo === opt} onChange={(e) => setParticipanteComo(e.target.value)} required style={{ accentColor: '#F78A2D' }} />
+                        {opt}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Outros (condicional) */}
+                {participanteComo === 'Outros' && (
+                  <div className="cf-row">
+                    <FloatInput id={`${uid}-outros`} label="Outros (especifique)" value={outros} onChange={setOutros} required />
+                  </div>
+                )}
+
+</>)}
+
+                {/* Cidade de Origem */}
+                <div className="cf-row">
+                  <FloatInput id={`${uid}-cidade`} label="Cidade de origem" value={cidadeOrigem} onChange={setCidadeOrigem} required />
+                </div>
+
+                {/* row: Datas */}
+                <div className="cf-row" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(180px, 100%), 1fr))', gap: 14 }}>
+                  <div style={{ position: 'relative' }}>
+                    <label style={{ position: 'absolute', top: -8, left: 12, background: 'rgba(0, 21, 44, 1)', padding: '0 4px', fontSize: 10, color: '#F78A2D', zIndex: 1 }}>Hotel Chegada *</label>
+                    <input type="date" value={hotelChegada} onChange={(e) => setHotelChegada(e.target.value)} required style={{ width: '100%', padding: '16px 18px', background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 12, color: '#fff', fontSize: 14, fontFamily: 'inherit' }} />
+                  </div>
+                  <div style={{ position: 'relative' }}>
+                    <label style={{ position: 'absolute', top: -8, left: 12, background: 'rgba(0, 21, 44, 1)', padding: '0 4px', fontSize: 10, color: '#F78A2D', zIndex: 1 }}>Hotel Saída *</label>
+                    <input type="date" value={hotelSaida} onChange={(e) => setHotelSaida(e.target.value)} required style={{ width: '100%', padding: '16px 18px', background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 12, color: '#fff', fontSize: 14, fontFamily: 'inherit' }} />
+                  </div>
+                </div>
+
+{!inline && (<>
+                {/* Acomodação Desejada */}
+                <div className="cf-row">
+                  <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.7)', fontWeight: 600, display: 'block', marginBottom: 8 }}>Acomodação Desejada *</span>
+                  <div style={{ display: 'flex', gap: 20 }}>
+                    {['Quarto Individual', 'Quarto Duplo'].map(opt => (
+                      <label key={opt} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#eee', cursor: 'pointer' }}>
+                        <input type="radio" name={`${uid}-acomodacao`} value={opt} checked={acomodacao === opt} onChange={(e) => setAcomodacao(e.target.value)} required style={{ accentColor: '#F78A2D' }} />
+                        {opt}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+</>)}
+
+                {/* Quantidade de Pessoas */}
+                <div className="cf-row">
+                  <FloatInput id={`${uid}-qtdPessoas`} label="Quantidade de Pessoas" type="number" value={qtdPessoas} onChange={setQtdPessoas} required />
+                </div>
+
+                {/* Precisará de Transfer */}
+                <div className="cf-row">
+                  <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.7)', fontWeight: 600, display: 'block', marginBottom: 8 }}>Precisará de Transfer? *</span>
+                  <div style={{ display: 'flex', gap: 20 }}>
+                    {['Sim', 'Não'].map(opt => (
+                      <label key={opt} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#eee', cursor: 'pointer' }}>
+                        <input type="radio" name={`${uid}-transfer`} value={opt} checked={transfer === opt} onChange={(e) => setTransfer(e.target.value)} required style={{ accentColor: '#F78A2D' }} />
+                        {opt}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Interesse em passagem aérea */}
+                <div className="cf-row">
+                  <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.7)', fontWeight: 600, display: 'block', marginBottom: 8 }}>Tem interesse em passagem aérea? *</span>
+                  <div style={{ display: 'flex', gap: 20 }}>
+                    {['Sim', 'Não'].map(opt => (
+                      <label key={opt} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#eee', cursor: 'pointer' }}>
+                        <input type="radio" name={`${uid}-aereo`} value={opt} checked={aereo === opt} onChange={(e) => setAereo(e.target.value)} required style={{ accentColor: '#F78A2D' }} />
+                        {opt}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Receber Wpp */}
+                <div className="cf-row">
+                  <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.7)', fontWeight: 600, display: 'block', marginBottom: 8 }}>{inline ? 'Deseja receber orçamento pelo WhatsApp?' : 'Deseja receber mensagens pelo WhatsApp?'} *</span>
+                  <div style={{ display: 'flex', gap: 20 }}>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#eee', cursor: 'pointer' }}>
+                      <input type="radio" name={`${uid}-receberWpp`} value="1" checked={receberWpp === '1'} onChange={(e) => setReceberWpp(e.target.value)} required style={{ accentColor: '#F78A2D' }} /> Sim
+                    </label>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#eee', cursor: 'pointer' }}>
+                      <input type="radio" name={`${uid}-receberWpp`} value="0" checked={receberWpp === '0'} onChange={(e) => setReceberWpp(e.target.value)} required style={{ accentColor: '#F78A2D' }} /> Não
+                    </label>
+                  </div>
+                </div>
+
+                {/* divider */}
+                <div style={{ height: 1, background: 'rgba(255,255,255,0.06)' }} />
+
+                {/* error */}
+                {status === 'error' && (
+                  <p style={{
+                    margin: 0, fontSize: 13, color: '#f87171',
+                    background: 'rgba(248,113,113,0.08)',
+                    border: '1px solid rgba(248,113,113,0.2)',
+                    borderRadius: 10, padding: '10px 14px',
+                  }}>
+                    ⚠ Algo deu errado. Tente novamente ou nos contate diretamente.
+                  </p>
+                )}
+
+                {/* submit */}
+                <button
+                  type="submit"
+                  disabled={status === 'sending'}
+                  style={{
+                    display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10,
+                    padding: '16px 32px',
+                    background: status === 'sending'
+                      ? 'rgba(223,254,0,0.5)'
+                      : 'linear-gradient(135deg, #F78A2D 0%, #E67A1F 100%)',
+                    color: '#001124',
+                    fontWeight: 800, fontSize: 14,
+                    letterSpacing: '0.08em', textTransform: 'uppercase',
+                    border: 'none', borderRadius: 100,
+                    cursor: status === 'sending' ? 'wait' : 'pointer',
+                    transition: 'opacity 0.2s, transform 0.15s',
+                    boxShadow: '0 8px 32px rgba(223,254,0,0.35)',
+                    fontFamily: 'inherit',
+                  }}
+                  onMouseEnter={e => { if (status !== 'sending') (e.currentTarget as HTMLButtonElement).style.transform = 'scale(1.02)'; }}
+                  onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.transform = 'scale(1)'; }}
+                >
+                  {status === 'sending' ? 'Enviando…' : (
+                    <>Enviar formulário <ArrowRight size={16} strokeWidth={2.5} /></>
+                  )}
+                </button>
+
+                <p style={{ margin: 0, fontSize: 11, color: 'rgba(255,255,255,0.25)', textAlign: 'center' }}>
+                  Seus dados são tratados com total segurança e privacidade.
+                </p>
+              </form>
+            )}
+    </>
+  );
 
   return (
     <>
@@ -389,6 +644,16 @@ export default function HotelPreferenceCTA() {
         <div ref={mauticContainerRef} className="mautic-premium-form" />
       </div>
 
+      {inline ? (
+        <div className="cf-card" style={{
+          background: 'rgba(0, 21, 44, 0.95)',
+          border: '1px solid rgba(255, 255, 255, 0.1)',
+          borderRadius: 24, padding: '40px 36px',
+          boxShadow: '0 32px 64px rgba(0,0,0,0.5)',
+        }}>
+          {formContent}
+        </div>
+      ) : (<>
       {/* ── Card CTA ── */}
       <div
         className="cf-card"
@@ -461,210 +726,11 @@ export default function HotelPreferenceCTA() {
               ✕
             </button>
 
-            <h3 style={{ fontSize: 24, fontWeight: 800, color: '#fff', margin: '0 0 10px', textAlign: 'center' }}>
-              Nos conte sua <span style={{ color: '#F78A2D' }}>preferência</span>
-            </h3>
-            <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.6)', margin: '0 0 20px', textAlign: 'center' }}>
-              Preencha os dados abaixo e entraremos em contato com a melhor opção para você.
-            </p>
-            {status === 'success' ? (
-              /* ── success state ── */
-              <div style={{ textAlign: 'center', padding: '32px 0' }}>
-                <div style={{
-                  width: 72, height: 72, borderRadius: '50%',
-                  background: 'rgba(223,254,0,0.12)',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  margin: '0 auto 24px',
-                }}>
-                  <CheckCircle2 size={36} color="#F78A2D" />
-                </div>
-                <h3 style={{ fontSize: 22, fontWeight: 800, color: '#fff', margin: '0 0 10px', letterSpacing: '-0.02em' }}>
-                  Formulário enviado com sucesso!
-                </h3>
-                <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.5)', margin: '0 0 28px', lineHeight: 1.6 }}>
-                  Nossa equipe entrará em contato em breve para montar o pacote ideal para você.
-                </p>
-                <button
-                  onClick={() => setIsModalOpen(false)}
-                  style={{
-                    display: 'inline-flex', padding: '12px 24px',
-                    background: 'rgba(255,255,255,0.1)', color: '#fff',
-                    borderRadius: 100, border: 'none', cursor: 'pointer',
-                    fontWeight: 700, fontSize: 13, textTransform: 'uppercase'
-                  }}
-                >
-                  Fechar janela
-                </button>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-
-                <div className="cf-row">
-                  <FloatInput id={`${uid}-hotelDesejado`} label="Nome do hotel desejado" value={hotelDesejado} onChange={setHotelDesejado} required />
-                </div>
-
-                {/* row: nome + sobrenome */}
-                <div className="cf-row" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(180px, 100%), 1fr))', gap: 14 }}>
-                  <FloatInput id={`${uid}-nome`} label="Primeiro Nome" autoComplete="given-name" value={nome} onChange={setNome} required />
-                  <FloatInput id={`${uid}-sobrenome`} label="Sobrenome" autoComplete="family-name" value={sobrenome} onChange={setSobrenome} required />
-                </div>
-
-                {/* row: cargo + empresa */}
-                <div className="cf-row" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(180px, 100%), 1fr))', gap: 14 }}>
-                  <FloatInput id={`${uid}-cargo`} label="Cargo" value={cargo} onChange={setCargo} required />
-                  <FloatInput id={`${uid}-empresa`} label="Empresa" value={empresa} onChange={setEmpresa} required />
-                </div>
-
-                {/* row: email + telefone */}
-                <div className="cf-row" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(180px, 100%), 1fr))', gap: 14, alignItems: 'start' }}>
-                  <FloatInput id={`${uid}-email`} label="E-mail" type="email" autoComplete="email" value={email} onChange={setEmail} required />
-                  <PhoneInput value={telefone} onChange={setTelefone} />
-                </div>
-
-                {/* Participante Como */}
-                <div className="cf-row">
-                  <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.7)', fontWeight: 600, display: 'block', marginBottom: 8 }}>Participará no evento como *</span>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-                    {['Distribuidor Associado', 'Distribuidor Não Associado', 'Indústrias', 'Farmacistas', 'Visitantes', 'Outros'].map(opt => (
-                      <label key={opt} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#eee', cursor: 'pointer' }}>
-                        <input type="radio" name={`${uid}-participanteComo`} value={opt} checked={participanteComo === opt} onChange={(e) => setParticipanteComo(e.target.value)} required style={{ accentColor: '#F78A2D' }} />
-                        {opt}
-                      </label>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Outros (condicional) */}
-                {participanteComo === 'Outros' && (
-                  <div className="cf-row">
-                    <FloatInput id={`${uid}-outros`} label="Outros (especifique)" value={outros} onChange={setOutros} required />
-                  </div>
-                )}
-
-                {/* Cidade de Origem */}
-                <div className="cf-row">
-                  <FloatInput id={`${uid}-cidade`} label="Cidade de origem" value={cidadeOrigem} onChange={setCidadeOrigem} required />
-                </div>
-
-                {/* row: Datas */}
-                <div className="cf-row" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(180px, 100%), 1fr))', gap: 14 }}>
-                  <div style={{ position: 'relative' }}>
-                    <label style={{ position: 'absolute', top: -8, left: 12, background: 'rgba(0, 21, 44, 1)', padding: '0 4px', fontSize: 10, color: '#F78A2D', zIndex: 1 }}>Hotel Chegada *</label>
-                    <input type="date" value={hotelChegada} onChange={(e) => setHotelChegada(e.target.value)} required style={{ width: '100%', padding: '16px 18px', background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 12, color: '#fff', fontSize: 14, fontFamily: 'inherit' }} />
-                  </div>
-                  <div style={{ position: 'relative' }}>
-                    <label style={{ position: 'absolute', top: -8, left: 12, background: 'rgba(0, 21, 44, 1)', padding: '0 4px', fontSize: 10, color: '#F78A2D', zIndex: 1 }}>Hotel Saída *</label>
-                    <input type="date" value={hotelSaida} onChange={(e) => setHotelSaida(e.target.value)} required style={{ width: '100%', padding: '16px 18px', background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 12, color: '#fff', fontSize: 14, fontFamily: 'inherit' }} />
-                  </div>
-                </div>
-
-                {/* Acomodação Desejada */}
-                <div className="cf-row">
-                  <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.7)', fontWeight: 600, display: 'block', marginBottom: 8 }}>Acomodação Desejada *</span>
-                  <div style={{ display: 'flex', gap: 20 }}>
-                    {['Quarto Individual', 'Quarto Duplo'].map(opt => (
-                      <label key={opt} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#eee', cursor: 'pointer' }}>
-                        <input type="radio" name={`${uid}-acomodacao`} value={opt} checked={acomodacao === opt} onChange={(e) => setAcomodacao(e.target.value)} required style={{ accentColor: '#F78A2D' }} />
-                        {opt}
-                      </label>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Quantidade de Pessoas */}
-                <div className="cf-row">
-                  <FloatInput id={`${uid}-qtdPessoas`} label="Quantidade de Pessoas" type="number" value={qtdPessoas} onChange={setQtdPessoas} required />
-                </div>
-
-                {/* Precisará de Transfer */}
-                <div className="cf-row">
-                  <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.7)', fontWeight: 600, display: 'block', marginBottom: 8 }}>Precisará de Transfer? *</span>
-                  <div style={{ display: 'flex', gap: 20 }}>
-                    {['Sim', 'Não'].map(opt => (
-                      <label key={opt} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#eee', cursor: 'pointer' }}>
-                        <input type="radio" name={`${uid}-transfer`} value={opt} checked={transfer === opt} onChange={(e) => setTransfer(e.target.value)} required style={{ accentColor: '#F78A2D' }} />
-                        {opt}
-                      </label>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Interesse em passagem aérea */}
-                <div className="cf-row">
-                  <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.7)', fontWeight: 600, display: 'block', marginBottom: 8 }}>Tem interesse em passagem aérea? *</span>
-                  <div style={{ display: 'flex', gap: 20 }}>
-                    {['Sim', 'Não'].map(opt => (
-                      <label key={opt} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#eee', cursor: 'pointer' }}>
-                        <input type="radio" name={`${uid}-aereo`} value={opt} checked={aereo === opt} onChange={(e) => setAereo(e.target.value)} required style={{ accentColor: '#F78A2D' }} />
-                        {opt}
-                      </label>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Receber Wpp */}
-                <div className="cf-row">
-                  <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.7)', fontWeight: 600, display: 'block', marginBottom: 8 }}>Deseja receber mensagens pelo WhatsApp? *</span>
-                  <div style={{ display: 'flex', gap: 20 }}>
-                    <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#eee', cursor: 'pointer' }}>
-                      <input type="radio" name={`${uid}-receberWpp`} value="1" checked={receberWpp === '1'} onChange={(e) => setReceberWpp(e.target.value)} required style={{ accentColor: '#F78A2D' }} /> Sim
-                    </label>
-                    <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#eee', cursor: 'pointer' }}>
-                      <input type="radio" name={`${uid}-receberWpp`} value="0" checked={receberWpp === '0'} onChange={(e) => setReceberWpp(e.target.value)} required style={{ accentColor: '#F78A2D' }} /> Não
-                    </label>
-                  </div>
-                </div>
-
-                {/* divider */}
-                <div style={{ height: 1, background: 'rgba(255,255,255,0.06)' }} />
-
-                {/* error */}
-                {status === 'error' && (
-                  <p style={{
-                    margin: 0, fontSize: 13, color: '#f87171',
-                    background: 'rgba(248,113,113,0.08)',
-                    border: '1px solid rgba(248,113,113,0.2)',
-                    borderRadius: 10, padding: '10px 14px',
-                  }}>
-                    ⚠ Algo deu errado. Tente novamente ou nos contate diretamente.
-                  </p>
-                )}
-
-                {/* submit */}
-                <button
-                  type="submit"
-                  disabled={status === 'sending'}
-                  style={{
-                    display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10,
-                    padding: '16px 32px',
-                    background: status === 'sending'
-                      ? 'rgba(223,254,0,0.5)'
-                      : 'linear-gradient(135deg, #F78A2D 0%, #E67A1F 100%)',
-                    color: '#001124',
-                    fontWeight: 800, fontSize: 14,
-                    letterSpacing: '0.08em', textTransform: 'uppercase',
-                    border: 'none', borderRadius: 100,
-                    cursor: status === 'sending' ? 'wait' : 'pointer',
-                    transition: 'opacity 0.2s, transform 0.15s',
-                    boxShadow: '0 8px 32px rgba(223,254,0,0.35)',
-                    fontFamily: 'inherit',
-                  }}
-                  onMouseEnter={e => { if (status !== 'sending') (e.currentTarget as HTMLButtonElement).style.transform = 'scale(1.02)'; }}
-                  onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.transform = 'scale(1)'; }}
-                >
-                  {status === 'sending' ? 'Enviando…' : (
-                    <>Enviar formulário <ArrowRight size={16} strokeWidth={2.5} /></>
-                  )}
-                </button>
-
-                <p style={{ margin: 0, fontSize: 11, color: 'rgba(255,255,255,0.25)', textAlign: 'center' }}>
-                  Seus dados são tratados com total segurança e privacidade.
-                </p>
-              </form>
-            )}
+            {formContent}
           </div>
         </div>
       )}
+      </>)}
     </>
   );
 }

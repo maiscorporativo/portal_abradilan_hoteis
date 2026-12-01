@@ -13,6 +13,7 @@ import ImageAdmin from './admin/ImageAdmin';
 import MasterAdmin from './admin/MasterAdmin';
 import MarketingPanel from './admin/MarketingPanel';
 import PackageLP from './pages/PackageLP';
+import OrcamentoLP from './pages/OrcamentoLP';
 import CategoriesSection from './components/CategoriesSection';
 import NotFound from './components/NotFound';
 import { SelectedPackageProvider } from './hooks/useSelectedPackage';
@@ -22,6 +23,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/admin':       'Admin Hospedagem | Conexão Farma 2027',
   '/admin-master': 'Admin Mestre | Conexão Farma 2027',
   '/marketing':    'Marketing | Conexão Farma 2027',
+  '/orcamento':    'Orçamento de Hospedagem | Conexão Farma 2027',
 };
 
 function usePageTitle() {
@@ -74,6 +76,7 @@ function SitePage() {
 
 function AdminPage() { usePageTitle(); return <ImageAdmin />; }
 function MasterPage() { usePageTitle(); return <MasterAdmin />; }
+function OrcamentoPage() { usePageTitle(); return <OrcamentoLP />; }
 
 function App() {
   useUTMTracking();
@@ -85,6 +88,7 @@ function App() {
         <Route path="/admin-master"element={<MasterPage />} />
         <Route path="/marketing"   element={<MarketingPanel />} />
         <Route path="/pacote/:id"  element={<PackageLP />} />
+        <Route path="/orcamento"   element={<OrcamentoPage />} />
         <Route path="*"            element={<NotFound />} />
       </Routes>
     </SelectedPackageProvider>
