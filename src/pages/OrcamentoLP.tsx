@@ -11,24 +11,24 @@ const EVENT_ADDRESS = 'Rua José Bernardo Pinto, 333, Vila Guilherme, São Paulo
 
 export default function OrcamentoLP() {
   return (
-    <div className="min-h-screen bg-primary-main text-white selection:bg-gold selection:text-white relative overflow-hidden">
+    <div className="min-h-screen bg-primary-main text-white selection:bg-gold selection:text-white relative overflow-x-clip">
       {/* brilho de fundo */}
       <div aria-hidden className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[900px] h-[900px] rounded-full bg-gold/10 blur-[160px]" />
 
-      <main className="relative max-w-[1200px] mx-auto px-4 sm:px-6 py-12 lg:py-20 grid lg:grid-cols-[5fr_6fr] gap-10 lg:gap-16 items-center">
+      <main className="relative max-w-[1200px] mx-auto px-4 sm:px-6 py-12 lg:py-20 grid lg:grid-cols-[5fr_6fr] gap-10 lg:gap-16 items-start">
         {/* Esquerda: logo, headline, data e local */}
         <Reveal className="flex flex-col items-center lg:items-start text-center lg:text-left">
           <img
             src="/conexao_2027_color.png"
             alt="ABRADILAN Conexão Farma 2027"
-            className="w-[180px] sm:w-[220px] lg:w-[260px] h-auto mb-8 drop-shadow-2xl"
+            className="w-[170px] sm:w-[200px] lg:w-[220px] h-auto mb-8 lg:-ml-2 drop-shadow-2xl"
           />
 
-          <h1 className="text-[2rem] sm:text-[2.6rem] lg:text-[3rem] font-black uppercase leading-[1.05] tracking-tight mb-8 text-balance">
+          <h1 className="text-[2rem] sm:text-[2.6rem] lg:text-[2.9rem] font-black uppercase leading-[1.05] tracking-tight mb-8 text-balance">
             Hospedagem <span className="text-[#F78A2D]">Conexão Farma 2027</span>
           </h1>
 
-          <div className="flex flex-col gap-4 w-full max-w-md">
+          <div className="flex flex-col gap-4 w-full max-w-md lg:max-w-none">
             <div className="flex items-start gap-4 bg-white/[0.03] border border-white/10 rounded-2xl p-4 text-left">
               <div className="w-11 h-11 rounded-xl bg-gold/10 flex items-center justify-center flex-shrink-0">
                 <CalendarDays size={20} className="text-gold" />
