@@ -1,5 +1,5 @@
 import { useState, useId, useEffect, useRef } from 'react';
-import { ArrowRight, CheckCircle2 } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Lock } from 'lucide-react';
 import { GLOBAL_MAUTIC_FORM } from './GlobalMauticForm';
 import { lerCamposMautic, enviarLeadN8n } from '../utils/n8nLead';
 
@@ -176,6 +176,108 @@ function PhoneInput({ value, onChange }: { value: string; onChange: (v: string) 
     </div>
   );
 }
+
+/* ── Campos do formulário premium (LP /orcamento) ─────────────── */
+const GOLD = '#D9B98A';
+
+function PField({
+  label, type = 'text', autoComplete, value, onChange, required, min, prefix, format, alwaysRaised,
+}: {
+  label: string; type?: string; autoComplete?: string; value: string; onChange: (v: string) => void;
+  required?: boolean; min?: string; prefix?: string; format?: (v: string) => string; alwaysRaised?: boolean;
+}) {
+  const id = useId();
+  const [focused, setFocused] = useState(false);
+  const raised = alwaysRaised || !!prefix || focused || value.length > 0;
+  return (
+    <div style={{ position: 'relative' }}>
+      <div
+        onClick={() => document.getElementById(id)?.focus()}
+        style={{
+          display: 'flex', alignItems: 'center', gap: 6,
+          background: focused ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.035)',
+          border: `1px solid ${focused ? GOLD : 'rgba(255,255,255,0.10)'}`,
+          boxShadow: focused ? '0 0 0 4px rgba(217,185,138,0.10)' : 'none',
+          borderRadius: 14, padding: '24px 16px 9px', minHeight: 60, boxSizing: 'border-box',
+          transition: 'border-color .2s, box-shadow .2s, background .2s', cursor: 'text',
+        }}
+      >
+        {prefix && <span style={{ color: 'rgba(255,255,255,0.55)', fontSize: 15, fontWeight: 600 }}>{prefix}</span>}
+        <input
+          id={id} type={type} autoComplete={autoComplete} required={required} min={min} value={value}
+          onChange={e => onChange(format ? format(e.target.value) : e.target.value)}
+          onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
+          style={{
+            flex: 1, minWidth: 0, background: 'transparent', border: 'none', outline: 'none', padding: 0,
+            color: '#fff', fontSize: 15, fontFamily: 'inherit', colorScheme: 'dark',
+          }}
+        />
+      </div>
+      <label htmlFor={id} style={{
+        position: 'absolute', left: 17, top: raised ? 9 : '50%', transform: raised ? 'none' : 'translateY(-50%)',
+        fontSize: raised ? 10 : 14, fontWeight: raised ? 700 : 400, letterSpacing: raised ? '0.12em' : '0.01em',
+        textTransform: raised ? 'uppercase' : 'none', color: focused ? GOLD : 'rgba(255,255,255,0.45)',
+        pointerEvents: 'none', transition: 'all .18s cubic-bezier(.4,0,.2,1)',
+      }}>
+        {label}{required && raised ? ' *' : ''}
+      </label>
+    </div>
+  );
+}
+
+function PChoice({ label, value, onChange, options }: {
+  label: string; value: string; onChange: (v: string) => void; options: { label: string; value: string }[];
+}) {
+  const name = useId();
+  return (
+    <fieldset style={{ border: 'none', margin: 0, padding: 0, minWidth: 0 }}>
+      <legend style={{ fontSize: 13, fontWeight: 600, color: 'rgba(255,255,255,0.82)', marginBottom: 10, padding: 0 }}>{label}</legend>
+      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${options.length}, 1fr)`, gap: 8 }}>
+        {options.map(o => {
+          const on = value === o.value;
+          return (
+            <label key={o.value} style={{
+              position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+              minHeight: 46, padding: '0 10px', borderRadius: 12, cursor: 'pointer', fontSize: 14, fontWeight: 600, textAlign: 'center',
+              border: `1px solid ${on ? GOLD : 'rgba(255,255,255,0.10)'}`,
+              background: on ? 'rgba(217,185,138,0.12)' : 'rgba(255,255,255,0.03)',
+              color: on ? '#fff' : 'rgba(255,255,255,0.6)', transition: 'all .18s',
+            }}>
+              {/* radio nativo invisível: mantém a validação "required" do navegador */}
+              <input type="radio" name={name} value={o.value} checked={on} required onChange={() => onChange(o.value)}
+                style={{ position: 'absolute', opacity: 0, width: 1, height: 1, bottom: 0, left: '50%' }} />
+              <span style={{
+                width: 16, height: 16, borderRadius: '50%', flexShrink: 0, boxSizing: 'border-box',
+                border: `1.5px solid ${on ? GOLD : 'rgba(255,255,255,0.3)'}`,
+                background: on ? `radial-gradient(circle, ${GOLD} 0 4px, transparent 4.5px)` : 'transparent',
+              }} />
+              {o.label}
+            </label>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}
+
+function PStep({ n, title }: { n: string; title: string }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 8 }}>
+      <span style={{ fontFamily: '"Playfair Display", serif', fontStyle: 'italic', fontSize: 18, color: GOLD }}>{n}</span>
+      <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.22em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.72)' }}>{title}</span>
+      <span style={{ flex: 1, height: 1, background: 'linear-gradient(90deg, rgba(217,185,138,0.35), transparent)' }} />
+    </div>
+  );
+}
+
+const fmtTelefone = (v: string) => {
+  const d = v.replace(/\D/g, '').slice(0, 11);
+  if (d.length === 0) return '';
+  if (d.length <= 2) return `(${d}`;
+  if (d.length <= 7) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
+  if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+  return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+};
 
 /* ── Card "Não encontrou o hotel de sua preferência?" + modal com o
       formulário completo do Mautic + campo hotel desejado.
@@ -416,10 +518,112 @@ export default function HotelPreferenceCTA({ variant = 'cta' }: { variant?: 'cta
     }
   };
 
+  /* ── Formulário premium da LP /orcamento ── */
+  const hoje = new Date().toISOString().slice(0, 10);
+  const SIM_NAO = [{ label: 'Sim', value: 'Sim' }, { label: 'Não', value: 'Não' }];
+  const premiumForm = (
+    <div id="formulario" className="lp-form-card" style={{
+      position: 'relative', borderRadius: 28, padding: '44px 40px 36px',
+      background: 'linear-gradient(180deg, rgba(10,22,42,0.78) 0%, rgba(4,12,26,0.86) 100%)',
+      border: '1px solid rgba(255,255,255,0.12)',
+      boxShadow: '0 50px 140px -30px rgba(0,0,0,0.85), inset 0 1px 0 rgba(255,255,255,0.10)',
+      backdropFilter: 'blur(28px) saturate(140%)', WebkitBackdropFilter: 'blur(28px) saturate(140%)',
+    }}>
+      {/* filete dourado no topo */}
+      <div style={{ position: 'absolute', top: 0, left: 40, right: 40, height: 1, background: `linear-gradient(90deg, transparent, ${GOLD}, transparent)` }} />
+
+      {status === 'success' ? (
+        <div style={{ textAlign: 'center', padding: '48px 8px' }}>
+          <div style={{ width: 76, height: 76, borderRadius: '50%', margin: '0 auto 24px', display: 'flex', alignItems: 'center', justifyContent: 'center', border: `1px solid ${GOLD}`, background: 'rgba(217,185,138,0.08)' }}>
+            <CheckCircle2 size={34} color={GOLD} />
+          </div>
+          <h3 style={{ fontFamily: '"Playfair Display", serif', fontSize: 30, fontWeight: 600, color: '#fff', margin: '0 0 12px' }}>
+            Solicitação recebida
+          </h3>
+          <p style={{ fontSize: 15, color: 'rgba(255,255,255,0.65)', lineHeight: 1.7, margin: 0 }}>
+            Obrigado! Um consultor da Mais Corporativo vai preparar a sua proposta
+            e entrará em contato em breve{receberWpp === '1' ? ', também pelo WhatsApp' : ''}.
+          </p>
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div style={{ textAlign: 'center', marginBottom: 10 }}>
+            <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.28em', textTransform: 'uppercase', color: GOLD, margin: '0 0 12px' }}>
+              Atendimento exclusivo
+            </p>
+            <h2 style={{ fontFamily: '"Playfair Display", serif', fontSize: 'clamp(26px, 3vw, 32px)', fontWeight: 600, color: '#fff', margin: '0 0 10px', lineHeight: 1.2 }}>
+              Solicite seu orçamento <em style={{ color: GOLD }}>personalizado</em>
+            </h2>
+            <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.55)', margin: 0, lineHeight: 1.6 }}>
+              Conte como imagina a sua estadia. Um consultor dedicado retorna com a proposta ideal.
+            </p>
+          </div>
+
+          <PStep n="01" title="Seus dados" />
+          <div className="lp-row">
+            <PField label="Nome" autoComplete="given-name" value={nome} onChange={setNome} required />
+            <PField label="Sobrenome" autoComplete="family-name" value={sobrenome} onChange={setSobrenome} required />
+          </div>
+          <div className="lp-row">
+            <PField label="Cargo" autoComplete="organization-title" value={cargo} onChange={setCargo} required />
+            <PField label="Empresa" autoComplete="organization" value={empresa} onChange={setEmpresa} required />
+          </div>
+          <div className="lp-row">
+            <PField label="E-mail" type="email" autoComplete="email" value={email} onChange={setEmail} required />
+            <PField label="WhatsApp" type="tel" autoComplete="tel-national" prefix="+55" format={fmtTelefone} value={telefone} onChange={setTelefone} required />
+          </div>
+
+          <PStep n="02" title="Sua estadia" />
+          <div className="lp-row">
+            <PField label="Check-in" type="date" min={hoje} alwaysRaised value={hotelChegada} onChange={setHotelChegada} required />
+            <PField label="Check-out" type="date" min={hotelChegada || hoje} alwaysRaised value={hotelSaida} onChange={setHotelSaida} required />
+          </div>
+          <div className="lp-row">
+            <PField label="Hóspedes" type="number" min="1" value={qtdPessoas} onChange={setQtdPessoas} required />
+            <PField label="Cidade de origem" autoComplete="address-level2" value={cidadeOrigem} onChange={setCidadeOrigem} required />
+          </div>
+
+          <PStep n="03" title="Serviços adicionais" />
+          <div className="lp-row">
+            <PChoice label="Precisará de transfer?" value={transfer} onChange={setTransfer} options={SIM_NAO} />
+            <PChoice label="Deseja passagem aérea?" value={aereo} onChange={setAereo} options={SIM_NAO} />
+          </div>
+          <PChoice label="Deseja receber orçamento pelo WhatsApp?" value={receberWpp} onChange={setReceberWpp}
+            options={[{ label: 'Sim, pelo WhatsApp', value: '1' }, { label: 'Não, só por e-mail', value: '0' }]} />
+
+          {status === 'error' && (
+            <p style={{ margin: 0, fontSize: 13, color: '#fca5a5', background: 'rgba(248,113,113,0.08)', border: '1px solid rgba(248,113,113,0.25)', borderRadius: 12, padding: '12px 14px' }}>
+              Não foi possível enviar agora. Confira os dados e tente novamente.
+            </p>
+          )}
+
+          <button
+            type="submit" disabled={status === 'sending'} className="lp-cta"
+            style={{
+              marginTop: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10,
+              height: 62, border: 'none', borderRadius: 16, cursor: status === 'sending' ? 'wait' : 'pointer',
+              background: 'linear-gradient(135deg, #F9A04A 0%, #F78A2D 45%, #E0701A 100%)',
+              color: '#1a0f04', fontSize: 15, fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase',
+              fontFamily: 'inherit', opacity: status === 'sending' ? 0.7 : 1,
+              boxShadow: '0 18px 40px -12px rgba(247,138,45,0.65), inset 0 1px 0 rgba(255,255,255,0.35)',
+            }}
+          >
+            {status === 'sending' ? 'Enviando…' : <>Quero meu orçamento <ArrowRight size={18} strokeWidth={2.5} /></>}
+          </button>
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '6px 18px', fontSize: 12, color: 'rgba(255,255,255,0.45)' }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><Lock size={12} /> Dados protegidos</span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><CheckCircle2 size={12} /> Sem compromisso</span>
+          </div>
+        </form>
+      )}
+    </div>
+  );
+
   const formContent = (
     <>
             <h3 style={{ fontSize: 24, fontWeight: 800, color: '#fff', margin: '0 0 10px', textAlign: 'center' }}>
-              {inline ? <>Solicite seu <span style={{ color: '#F78A2D' }}>orçamento</span></> : <>Nos conte sua <span style={{ color: '#F78A2D' }}>preferência</span></>}
+              Nos conte sua <span style={{ color: '#F78A2D' }}>preferência</span>
             </h3>
             <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.6)', margin: '0 0 20px', textAlign: 'center' }}>
               Preencha os dados abaixo e entraremos em contato com a melhor opção para você.
@@ -441,7 +645,7 @@ export default function HotelPreferenceCTA({ variant = 'cta' }: { variant?: 'cta
                 <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.5)', margin: '0 0 28px', lineHeight: 1.6 }}>
                   Nossa equipe entrará em contato em breve para montar o pacote ideal para você.
                 </p>
-                {!inline && <button
+                <button
                   onClick={() => setIsModalOpen(false)}
                   style={{
                     display: 'inline-flex', padding: '12px 24px',
@@ -451,17 +655,14 @@ export default function HotelPreferenceCTA({ variant = 'cta' }: { variant?: 'cta
                   }}
                 >
                   Fechar janela
-                </button>}
+                </button>
               </div>
             ) : (
               <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
 
-{!inline && (<>
                 <div className="cf-row">
                   <FloatInput id={`${uid}-hotelDesejado`} label="Nome do hotel desejado" value={hotelDesejado} onChange={setHotelDesejado} required />
                 </div>
-
-</>)}
 
                 {/* row: nome + sobrenome */}
                 <div className="cf-row" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(180px, 100%), 1fr))', gap: 14 }}>
@@ -481,7 +682,6 @@ export default function HotelPreferenceCTA({ variant = 'cta' }: { variant?: 'cta
                   <PhoneInput value={telefone} onChange={setTelefone} />
                 </div>
 
-{!inline && (<>
                 {/* Participante Como */}
                 <div className="cf-row">
                   <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.7)', fontWeight: 600, display: 'block', marginBottom: 8 }}>Participará no evento como *</span>
@@ -502,8 +702,6 @@ export default function HotelPreferenceCTA({ variant = 'cta' }: { variant?: 'cta
                   </div>
                 )}
 
-</>)}
-
                 {/* Cidade de Origem */}
                 <div className="cf-row">
                   <FloatInput id={`${uid}-cidade`} label="Cidade de origem" value={cidadeOrigem} onChange={setCidadeOrigem} required />
@@ -521,7 +719,6 @@ export default function HotelPreferenceCTA({ variant = 'cta' }: { variant?: 'cta
                   </div>
                 </div>
 
-{!inline && (<>
                 {/* Acomodação Desejada */}
                 <div className="cf-row">
                   <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.7)', fontWeight: 600, display: 'block', marginBottom: 8 }}>Acomodação Desejada *</span>
@@ -534,8 +731,6 @@ export default function HotelPreferenceCTA({ variant = 'cta' }: { variant?: 'cta
                     ))}
                   </div>
                 </div>
-
-</>)}
 
                 {/* Quantidade de Pessoas */}
                 <div className="cf-row">
@@ -570,7 +765,7 @@ export default function HotelPreferenceCTA({ variant = 'cta' }: { variant?: 'cta
 
                 {/* Receber Wpp */}
                 <div className="cf-row">
-                  <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.7)', fontWeight: 600, display: 'block', marginBottom: 8 }}>{inline ? 'Deseja receber orçamento pelo WhatsApp?' : 'Deseja receber mensagens pelo WhatsApp?'} *</span>
+                  <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.7)', fontWeight: 600, display: 'block', marginBottom: 8 }}>Deseja receber mensagens pelo WhatsApp? *</span>
                   <div style={{ display: 'flex', gap: 20 }}>
                     <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#eee', cursor: 'pointer' }}>
                       <input type="radio" name={`${uid}-receberWpp`} value="1" checked={receberWpp === '1'} onChange={(e) => setReceberWpp(e.target.value)} required style={{ accentColor: '#F78A2D' }} /> Sim
@@ -645,14 +840,7 @@ export default function HotelPreferenceCTA({ variant = 'cta' }: { variant?: 'cta
       </div>
 
       {inline ? (
-        <div className="cf-card" style={{
-          background: 'rgba(0, 21, 44, 0.95)',
-          border: '1px solid rgba(255, 255, 255, 0.1)',
-          borderRadius: 24, padding: '40px 36px',
-          boxShadow: '0 32px 64px rgba(0,0,0,0.5)',
-        }}>
-          {formContent}
-        </div>
+        premiumForm
       ) : (<>
       {/* ── Card CTA ── */}
       <div
