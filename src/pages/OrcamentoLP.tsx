@@ -9,7 +9,7 @@ const u = (id: string, w: number) => `https://images.unsplash.com/photo-${id}?au
 const FOTO = {
   hero: '1543059080-f9b1272213d5',      // Avenida Paulista, São Paulo
   cidade: '1554168848-228452c09d60',    // São Paulo, vista aérea
-  suite: '1590490360182-c33d57733427',  // suíte clássica
+  suite: '/quarto_intercity_anhembi.webp', // Intercity Anhembi (hotel do portal)
   quarto: '1631049307264-da0ec9d70304', // quarto executivo
   final: '1578683010236-d716f9a3f461',  // suíte contemporânea
 };
@@ -42,7 +42,7 @@ function Foto({ id, alt, className = '', w = 1200 }: { id: string; alt: string; 
   return (
     <div className={`group relative h-full w-full overflow-hidden rounded-[22px] ${className}`}>
       <img
-        src={u(id, w)} alt={alt} loading="lazy"
+        src={id.startsWith('/') ? id : u(id, w)} alt={alt} loading="lazy"
         className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.6s] ease-out group-hover:scale-[1.06]"
       />
       <div className="absolute inset-0 bg-gradient-to-t from-[#020814]/80 via-transparent to-transparent" />
@@ -84,33 +84,21 @@ export default function OrcamentoLP() {
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_75%_20%,rgba(247,138,45,0.18),transparent_55%)]" />
         </div>
 
-        <header className="relative z-10 mx-auto flex max-w-[1320px] items-center justify-between px-5 pt-6 sm:px-10 lg:pt-9">
-          <Logos />
-          <div className="hidden items-center gap-6 md:flex">
-            <p className="text-right text-[11px] font-semibold uppercase leading-relaxed tracking-[0.24em] text-white/60">
-              Agência de viagens oficial<br /><span className="text-[#F78A2D]">ABRADILAN</span>
-            </p>
-            <button
-              type="button" onClick={irParaFormulario}
-              className="rounded-full border border-white/25 bg-white/[0.06] px-5 py-2.5 text-[12px] font-bold uppercase tracking-[0.14em] backdrop-blur-md transition hover:border-[#F78A2D] hover:bg-white/10"
-            >
-              Solicitar orçamento
-            </button>
-          </div>
-        </header>
-
-        <div className="relative z-10 mx-auto grid max-w-[1320px] items-start gap-12 px-5 pb-24 pt-8 sm:px-10 lg:grid-cols-[minmax(0,1fr)_520px] lg:gap-16 lg:pt-10 xl:grid-cols-[minmax(0,1fr)_540px]">
+        <div className="relative z-10 mx-auto grid max-w-[1320px] items-start gap-12 px-5 pb-24 pt-6 sm:px-10 lg:grid-cols-[minmax(0,1fr)_520px] lg:gap-16 lg:pt-9 xl:grid-cols-[minmax(0,1fr)_540px]">
           {/* texto */}
-          <div className="lg:sticky lg:top-16">
+          <div className="[container-type:inline-size]">
+            {/* margem negativa compensa a borda transparente do PNG do logo */}
+            <Logos className="-ml-[17px] mb-8 sm:-ml-[22px] lg:-ml-[25px] lg:mb-10" />
+
             <p className="lp-rise mb-8 flex items-center gap-4 whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.2em] text-[#F78A2D] sm:text-[11px] sm:tracking-[0.34em]" style={{ animationDelay: '.1s' }}>
-              <span className="h-px w-12 bg-[#F78A2D]" /> Hospedagem oficial · São Paulo
+              <span className="h-px w-12 bg-[#F78A2D]" /> Agência de viagens oficial
             </p>
 
             <h1 className="lp-rise font-sans" style={{ animationDelay: '.2s' }}>
               <span className="block text-[2.9rem] font-extralight uppercase leading-[0.95] tracking-[-0.02em] sm:text-[4.4rem] xl:text-[5rem]">
                 Hospedagem
               </span>
-              <span className="lp-serif mt-2 block text-[2.6rem] italic leading-[1.05] text-[#F78A2D] sm:text-[4rem] xl:text-[4.6rem]">
+              <span className="lp-serif mt-2 block whitespace-nowrap text-[min(4.6rem,11cqw)] italic leading-[1.1] text-[#F78A2D]">
                 Conexão Farma&nbsp;2027
               </span>
             </h1>
@@ -186,7 +174,7 @@ export default function OrcamentoLP() {
         <div className="grid auto-rows-[220px] gap-4 md:grid-cols-4 md:auto-rows-[240px]">
           <Reveal className="md:col-span-2 md:row-span-2">
             <div className="relative h-full min-h-[420px]">
-              <Foto id={FOTO.suite} alt="Suíte de hotel" w={1400} />
+              <Foto id={FOTO.suite} alt="Quarto Standard do Hotel Intercity Anhembi" w={1400} />
               <div className="absolute bottom-0 left-0 p-7">
                 <p className="lp-serif text-3xl italic">Curadoria de hotéis</p>
                 <p className="mt-2 max-w-sm text-sm text-white/70">Seleção de hotéis próximos ao Expo Center Norte, escolhidos para o seu perfil.</p>
