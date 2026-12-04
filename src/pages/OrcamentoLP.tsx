@@ -11,7 +11,7 @@ const FOTO = {
   cidade: '1554168848-228452c09d60',    // São Paulo, vista aérea
   suite: '/quarto_intercity_anhembi.webp', // Intercity Anhembi (hotel do portal)
   quarto: '1631049307264-da0ec9d70304', // quarto executivo
-  final: '1578683010236-d716f9a3f461',  // suíte contemporânea
+  final: '/hotel_jaragua_aerea.jpg',     // Hotel Jaraguá, vista aérea
 };
 
 const EVENT_DATE = '16, 17 e 18 de março de 2027';
@@ -258,7 +258,7 @@ export default function OrcamentoLP() {
 
       {/* ════════ CHAMADA FINAL ════════ */}
       <section className="relative isolate z-10 overflow-hidden">
-        <img src={u(FOTO.final, 2400)} alt="" loading="lazy" className="absolute inset-0 -z-10 h-full w-full object-cover [filter:brightness(.38)_saturate(.75)]" />
+        <img src={FOTO.final} alt="" loading="lazy" className="absolute inset-0 -z-10 h-full w-full object-cover [filter:brightness(.38)_saturate(.75)]" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[#020814] via-[#020814]/40 to-[#020814]" />
         <Reveal className="mx-auto max-w-4xl px-5 py-32 text-center sm:px-10 lg:py-40">
           <p className="mb-6 text-[11px] font-semibold uppercase tracking-[0.34em] text-[#F78A2D]">16 · 17 · 18 de março de 2027</p>
