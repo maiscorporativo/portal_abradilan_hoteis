@@ -67,7 +67,10 @@ export default function OrcamentoLP() {
         @media (prefers-reduced-motion: reduce) { .lp-kenburns, .lp-faixa { animation: none; } .lp-rise { animation: none; opacity: 1; } }
         @media (max-width: 639px) {
           .lp-orcamento .lp-row { grid-template-columns: 1fr; }
-          .lp-orcamento .lp-form-card { padding: 30px 18px 26px !important; border-radius: 22px !important; }
+          /* campos curtos seguem lado a lado no celular: formulário mais curto */
+          .lp-orcamento .lp-row.lp-pair { grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; }
+          .lp-orcamento .lp-hide-mobile { display: none; }
+          .lp-orcamento .lp-form-card { padding: 26px 16px 24px !important; border-radius: 22px !important; }
         }
       `}</style>
 
@@ -84,13 +87,13 @@ export default function OrcamentoLP() {
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_75%_20%,rgba(247,138,45,0.18),transparent_55%)]" />
         </div>
 
-        <div className="relative z-10 mx-auto grid max-w-[1320px] items-start gap-12 px-5 pb-24 pt-6 sm:px-10 lg:grid-cols-[minmax(0,1fr)_520px] lg:gap-16 lg:pt-9 xl:grid-cols-[minmax(0,1fr)_540px]">
+        <div className="relative z-10 mx-auto grid max-w-[1320px] items-start gap-7 px-5 pb-24 pt-5 sm:gap-12 sm:px-10 lg:grid-cols-[minmax(0,1fr)_520px] lg:gap-16 lg:pt-9 xl:grid-cols-[minmax(0,1fr)_540px]">
           {/* texto */}
           <div className="[container-type:inline-size]">
             {/* margem negativa compensa a borda transparente do PNG do logo */}
-            <Logos className="-ml-[17px] mb-8 sm:-ml-[22px] lg:-ml-[25px] lg:mb-10" />
+            <Logos className="-ml-[17px] mb-5 sm:-ml-[22px] sm:mb-8 lg:-ml-[25px] lg:mb-10" />
 
-            <p className="lp-rise mb-8 flex items-center gap-4 whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.2em] text-[#F78A2D] sm:text-[11px] sm:tracking-[0.34em]" style={{ animationDelay: '.1s' }}>
+            <p className="lp-rise mb-4 sm:mb-8 flex items-center gap-4 whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.2em] text-[#F78A2D] sm:text-[11px] sm:tracking-[0.34em]" style={{ animationDelay: '.1s' }}>
               <span className="h-px w-12 bg-[#F78A2D]" /> Agência de viagens oficial
             </p>
 
@@ -103,12 +106,21 @@ export default function OrcamentoLP() {
               </span>
             </h1>
 
-            <p className="lp-rise mt-8 max-w-[33rem] text-[17px] font-light leading-[1.75] text-white/75 sm:text-lg" style={{ animationDelay: '.35s' }}>
+            {/* celular: versão enxuta para o formulário aparecer já na primeira dobra */}
+            <p className="lp-rise mt-4 text-[15px] font-light leading-snug text-white/75 sm:hidden" style={{ animationDelay: '.35s' }}>
+              Hotéis a minutos do Expo Center Norte, com consultor dedicado.
+            </p>
+            <p className="lp-rise mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] font-semibold text-white/90 sm:hidden" style={{ animationDelay: '.45s' }}>
+              <span className="inline-flex items-center gap-1.5"><CalendarDays size={15} strokeWidth={1.8} className="text-[#F78A2D]" /> 16, 17 e 18/03/2027</span>
+              <span className="inline-flex items-center gap-1.5"><MapPin size={15} strokeWidth={1.8} className="text-[#F78A2D]" /> {EVENT_VENUE}</span>
+            </p>
+
+            <p className="lp-rise mt-8 hidden max-w-[33rem] text-lg font-light leading-[1.75] text-white/75 sm:block" style={{ animationDelay: '.35s' }}>
               Hotéis selecionados a poucos minutos do Expo Center Norte e um consultor dedicado
               cuidando de cada detalhe da sua estadia — do quarto ao transfer.
             </p>
 
-            <div className="lp-rise mt-10 flex max-w-[38rem] flex-col gap-3 sm:flex-row" style={{ animationDelay: '.5s' }}>
+            <div className="lp-rise mt-10 hidden max-w-[38rem] gap-3 sm:flex" style={{ animationDelay: '.5s' }}>
               <div className="flex shrink-0 items-center gap-3.5 rounded-2xl border border-white/15 bg-white/[0.06] px-5 py-4 backdrop-blur-xl">
                 <CalendarDays size={20} strokeWidth={1.5} className="shrink-0 text-[#F78A2D]" />
                 <div>
@@ -124,7 +136,7 @@ export default function OrcamentoLP() {
                 </div>
               </div>
             </div>
-            <p className="lp-rise mt-3 pl-1 text-[13px] text-white/45" style={{ animationDelay: '.55s' }}>{EVENT_ADDRESS}</p>
+            <p className="lp-rise mt-3 hidden pl-1 sm:block text-[13px] text-white/45" style={{ animationDelay: '.55s' }}>{EVENT_ADDRESS}</p>
 
             <div className="lp-rise mt-14 hidden items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.28em] text-white/40 lg:flex" style={{ animationDelay: '.8s' }}>
               <ArrowDown size={14} className="animate-bounce" /> Conheça a experiência

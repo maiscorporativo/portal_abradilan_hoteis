@@ -554,13 +554,13 @@ export default function HotelPreferenceCTA({ variant = 'cta' }: { variant?: 'cta
             <h2 style={{ fontFamily: '"Playfair Display", serif', fontSize: 'clamp(26px, 3vw, 32px)', fontWeight: 600, color: '#fff', margin: '0 0 10px', lineHeight: 1.2 }}>
               Solicite seu orçamento <em style={{ color: GOLD }}>personalizado</em>
             </h2>
-            <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.55)', margin: 0, lineHeight: 1.6 }}>
+            <p className="lp-hide-mobile" style={{ fontSize: 14, color: 'rgba(255,255,255,0.55)', margin: 0, lineHeight: 1.6 }}>
               Conte como imagina a sua estadia. Um consultor dedicado retorna com a proposta ideal.
             </p>
           </div>
 
           <PStep n="01" title="Seus dados" />
-          <div className="lp-row">
+          <div className="lp-row lp-pair">
             <PField label="Nome" autoComplete="given-name" value={nome} onChange={setNome} required />
             <PField label="Sobrenome" autoComplete="family-name" value={sobrenome} onChange={setSobrenome} required />
           </div>
