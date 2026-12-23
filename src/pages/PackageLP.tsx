@@ -9,6 +9,16 @@ import {
 import { useContentConfig } from '../hooks/useContentConfig';
 import { GLOBAL_MAUTIC_FORM } from '../components/GlobalMauticForm';
 import { lerCamposMautic, enviarLeadN8n } from '../utils/n8nLead';
+
+/** Funis do CRM por categoria ("Participará como"), usados quando o pacote não tem webhooks próprios no painel /marketing */
+const CRM_WEBHOOKS_PADRAO: Record<string, string> = {
+  'Distribuidor Autorizado': 'https://crm.maiscorporativo.tur.br/api/v1/webhook/7d5f9a4c-6ab7-4f94-8a20-1b14be57c95e',
+  'Distribuidor Não Autorizado': 'https://crm.maiscorporativo.tur.br/api/v1/webhook/e4014ce5-4d8b-4e77-ada1-392a1a075c92',
+  'Indústrias': 'https://crm.maiscorporativo.tur.br/api/v1/webhook/3c3b65c0-a492-4b75-b39a-c0f316b8684f',
+  'Farmacistas': 'https://crm.maiscorporativo.tur.br/api/v1/webhook/00ad3589-29f5-4d5f-a1bd-ae63c10606fc',
+  'Visitantes': 'https://crm.maiscorporativo.tur.br/api/v1/webhook/4314929d-5778-45a2-bafa-50f901709173',
+  'Outros': 'https://crm.maiscorporativo.tur.br/api/v1/webhook/2495f5e0-c489-4f08-a208-72af5782b985',
+};
 import HotelPreferenceCTA from '../components/HotelPreferenceCTA';
 import type { TrendingPackage } from '../types';
 import { getLowestPriceAmount, isPackageOnRequest, isCategoryOnRequest, ON_REQUEST_LABEL } from '../utils/currency';
@@ -823,7 +833,7 @@ export default function PackageLP() {
         // n8n: WhatsApp + e-mail de agradecimento ao lead e alerta para a vendedora da vez
         enviarLeadN8n(lerCamposMautic(form), { origem_lead: `Portal Abradilan · Pacote ${pkg?.title ?? ''}`, hotel: pkg?.title ?? '' });
 
-        if (pkg.webhookClint || pkg.webhookClintSegments) {
+        {
           const clintData = new URLSearchParams();
           const inputs = form.querySelectorAll('input, select, textarea');
           inputs.forEach((input: any) => {
@@ -850,7 +860,10 @@ export default function PackageLP() {
 
           let targetWebhook = pkg.webhookClint;
           try {
-            const segs = JSON.parse(pkg.webhookClintSegments || '{}');
+            // pacote sem webhooks próprios usa os funis padrão do CRM por categoria
+            const proprios = JSON.parse(pkg.webhookClintSegments || '{}');
+            const temProprios = Object.values(proprios).some(Boolean);
+            const segs = temProprios || pkg.webhookClint ? proprios : CRM_WEBHOOKS_PADRAO;
             const selectedSegment = clintData.get('pacote'); // Extract the 'pacote' form field value
             // Configurações antigas podem ter as chaves com a nomenclatura anterior
             const legacyKeys: Record<string, string> = {
