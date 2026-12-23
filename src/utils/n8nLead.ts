@@ -20,6 +20,19 @@ export function lerCamposMautic(form: Element): Record<string, string> {
   return campos;
 }
 
+/**
+ * UTMs da visita: as guardadas na sessão + as que estão no endereço atual.
+ * O navegador interno do Instagram/Facebook às vezes perde a sessão; o endereço ainda tem as UTMs.
+ */
+export function lerUtms(): Record<string, string> {
+  let utms: Record<string, string> = {};
+  try { utms = JSON.parse(sessionStorage.getItem('emais_utms') || '{}'); } catch { /* sem sessão */ }
+  try {
+    new URLSearchParams(window.location.search).forEach((v, k) => { if (k.toLowerCase().startsWith('utm_') && !utms[k]) utms[k] = v; });
+  } catch { /* endereço sem parâmetros */ }
+  return utms;
+}
+
 const NAO_INFORMADO = 'Não informado';
 const limpa = (v?: string) => (v && v !== NAO_INFORMADO ? v : '');
 
@@ -27,8 +40,7 @@ export function enviarLeadN8n(
   campos: Record<string, string>,
   extra: { origem_lead: string; hotel?: string },
 ) {
-  let utms: Record<string, string> = {};
-  try { utms = JSON.parse(sessionStorage.getItem('emais_utms') || '{}'); } catch { /* sem UTMs */ }
+  const utms = lerUtms();
 
   const receber = campos.deseja_receber_mensagens;
   const payload = {

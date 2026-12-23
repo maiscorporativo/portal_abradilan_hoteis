@@ -1,7 +1,7 @@
 import { useState, useId, useEffect, useRef } from 'react';
 import { ArrowRight, CheckCircle2, Lock } from 'lucide-react';
 import { GLOBAL_MAUTIC_FORM } from './GlobalMauticForm';
-import { lerCamposMautic, enviarLeadN8n } from '../utils/n8nLead';
+import { lerCamposMautic, enviarLeadN8n, lerUtms } from '../utils/n8nLead';
 
 const CRM_WEBHOOK = 'https://crm.maiscorporativo.tur.br/api/v1/webhook/464288c3-343a-442c-9541-0189a8bcdfe4';
 
@@ -445,7 +445,7 @@ export default function HotelPreferenceCTA({ variant = 'cta' }: { variant?: 'cta
     e.preventDefault();
     setStatus('sending');
     try {
-      const utms = JSON.parse(sessionStorage.getItem('emais_utms') || '{}');
+      const utms = lerUtms();
       const utmString = Object.entries(utms).map(([k, v]) => `${k}=${v}`).join(' | ');
       const origemBase = window.location.hostname;
       const origemFinal = utmString ? `${origemBase} | UTMs: ${utmString}` : origemBase;

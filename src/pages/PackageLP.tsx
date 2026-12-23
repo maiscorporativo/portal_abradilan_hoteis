@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import { useContentConfig } from '../hooks/useContentConfig';
 import { GLOBAL_MAUTIC_FORM } from '../components/GlobalMauticForm';
-import { lerCamposMautic, enviarLeadN8n } from '../utils/n8nLead';
+import { lerCamposMautic, enviarLeadN8n, lerUtms } from '../utils/n8nLead';
 
 /** Funis do CRM por categoria ("Participará como"), usados quando o pacote não tem webhooks próprios no painel /marketing */
 const CRM_WEBHOOKS_PADRAO: Record<string, string> = {
@@ -878,7 +878,7 @@ export default function PackageLP() {
             console.error('Erro webhook segments', e);
           }
 
-          const utms = JSON.parse(sessionStorage.getItem('emais_utms') || '{}');
+          const utms = lerUtms();
           const utmString = Object.entries(utms).map(([k, v]) => `${k}=${v}`).join(' | ');
           const origemFinal = utmString ? `Landing Page Experiência | UTMs: ${utmString}` : 'Landing Page Experiência';
           clintData.append('origem_lead', origemFinal);
