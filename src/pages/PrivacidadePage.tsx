@@ -2,11 +2,12 @@ import { Fragment, useEffect, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ShieldCheck } from 'lucide-react';
 
-/* Política de Privacidade (LGPD) da Mais Corporativo — texto oficial fornecido pela empresa.
+/* Política de Privacidade (LGPD) da Mais Corporativo — texto oficial de 2023, revisado em dez/2026 para o
+   que o portal coleta hoje; manter alinhado com views/PrivacidadeView.tsx do site principal.
    Formatação do conteúdo: "**trecho**" vira negrito; e-mails e URLs viram links. */
 
 const EMAIL_DPO = 'dpo@maiscorporativo.tur.br';
-const ATUALIZACAO = 'Novembro de 2023';
+const ATUALIZACAO = 'dezembro de 2026';
 
 type Bloco = string | { lista: string[] };
 type Secao = { id: string; titulo: string; blocos: Bloco[] };
@@ -14,6 +15,7 @@ type Secao = { id: string; titulo: string; blocos: Bloco[] };
 const INTRO = [
   'Nós da MAIS CORPORATIVO valorizamos a proteção dos dados pessoais de todos os nossos consumidores finais e potenciais consumidores finais (“Clientes”, “Cliente” ou “Você”) e estamos comprometidas com a proteção e a segurança dos dados pessoais, tratando-os com confidencialidade e em observância ao seu direito à privacidade.',
   'Esta Política de Privacidade tem o objetivo de fornecer informações claras e precisas aos Clientes sobre a coleta, utilização, armazenamento e outros tipos de tratamento de seus dados pessoais realizados no contexto de nossas atividades como AGÊNCIA DE VIAGENS CORPORATIVAS e como ORGANIZADORES DE EVENTOS, ambos serviços prestados exclusivamente a pessoas jurídicas e como AGÊNCIA DE VIAGENS PESSOAIS, serviço prestado a pessoas físicas, além de informar como a privacidade do Cliente é protegida no curso de nosso relacionamento com cada usuário de nossos serviços.',
+  'Esta Política também se aplica aos visitantes deste portal, em que oferecemos pacotes de hospedagem, transfer e passagens aéreas para participantes de eventos, incluindo quem preenche nossos formulários de interesse ou apenas navega pelas páginas.',
 ];
 
 const POLITICA: Secao[] = [
@@ -35,6 +37,8 @@ const POLITICA: Secao[] = [
       '**Informações de preferência.** Também podemos receber informações sobre as preferências pessoais dos viajantes (usuários), incluindo pedidos de refeições, seleção de assentos, informações sobre programa de passageiro frequente / hotel / aluguel de carros e opções de classe de companhias aéreas, bagagens, entre outros. Tudo previsto neste item será considerado como “Informações Pessoais”.',
       '**Documentação Comprobatória em caso de Reembolso ou Revisão de Multa.** No caso da ocorrência de algum evento que impeça que o Cliente usufrua dos serviços contratados, o Cliente poderá compartilhar informações e documentos comprobatórios de tal ocorrência com MAIS CORPORATIVO, que poderão revelar dados sensíveis próprios ou de terceiros. Tais documentos podem incluir, mas não se limitar a, atestado de saúde, certidão de óbito, certidão de nascimento, dentre outros, a depender do caso concreto.',
       '**Atendimento ao cliente.** Caso o Cliente (usuário do serviço) precise entrar em contato com o departamento de Atendimento ao Cliente, através de chamadas telefônicas, chat, whatsapp e/ou e-mail, declara ciente de que a MAIS CORPORATIVO poderá coletar as informações pessoais necessárias para preencher seu pedido e contatá-lo utilizando as informações de contato que houver fornecido.',
+      '**Formulários do portal.** Quando você solicita um pacote, uma hospedagem ou um orçamento pelo portal, coletamos os dados que você informa no formulário, como dados de identificação e de contato, dados profissionais, as informações da sua solicitação e a sua autorização para receber mensagens pelo WhatsApp.',
+      '**Dados de navegação.** Ao navegar pelo portal, podem ser coletadas automaticamente informações técnicas sobre o seu acesso e a sua visita, por meio de cookies e tecnologias semelhantes, conforme descrito na seção “Cookies e tecnologias de medição”.',
       'Os dados pessoais tratados pela MAIS CORPORATIVO poderão variar a depender do serviço ou pacote de serviços contratado pelo Cliente e de especificidades e preferências que o Cliente poderá reportar ou solicitar.',
       'Além dos dados pessoais mencionados acima, poderemos receber dos parceiros que são parte da prestação dos serviços (por exemplo, companhia aérea, hotel, locadora de veículo, etc.) informações sobre o status da viagem, estadia e detalhes de consumo na hospedagem para fins de processamento do pagamento. Nós poderemos tratar ainda os dados de crianças ou adolescentes para a prestação dos serviços. Nesses casos, a EMPRESA se compromete a tratar tais dados pessoais no melhor interesse da criança ou adolescente e exclusivamente para a prestação dos serviços. De acordo com a legislação atual, um dos pais ou responsável legal deverá consentir com o tratamento dos dados pessoais de tais titulares de dados.',
       'Caso não haja tal consentimento, a MAIS CORPORATIVO não poderá tratar os dados pessoais e, consequentemente, não será capaz de prestar o serviço a tais titulares de dados. Ou seja, a negativa do consentimento inviabiliza a prestação dos serviços por completo em relação a criança ou ao adolescente.',
@@ -45,6 +49,7 @@ const POLITICA: Secao[] = [
     blocos: [
       'Nós prestamos serviços para as Empresas que, por sua vez, possuem o contato direto com os usuários dos serviços, ou seja, todos os dados pessoais tratados pela MAIS CORPORATIVO são coletados por meio das empresas, que é com quem o usuário possui a relação. Todavia, estes usuários poderão fornecer informações de suas preferências individuais.',
       'Também prestamos serviços diretamente a pessoas físicas, que devem fornecer suas informações para cadastro de sua primeira compra e confirmar e, eventualmente, complementar os dados a cada nova compra.',
+      'Coletamos ainda os dados que você nos fornece diretamente pelos formulários deste portal e, de forma automática, dados de navegação por meio de cookies e tecnologias semelhantes.',
       'Além disso, os fornecedores acionados por nós para prestar os serviços para os Clientes, nos termos do contrato firmado com o Cliente, poderão compartilhar conosco dados sobre o andamento da viagem e seu consumo ao longo da prestação de serviços (quando aplicável, em caso de faturamento principalmente).',
       'Em todos os casos, nós nos comprometemos a manter todos os dados em confidencialidade absoluta, tratando somente os dados pessoais necessários para prestação dos serviços, cumprir com alguma obrigação legal ou, ainda, em outras hipóteses permitidas pela lei.',
       'As Empresas usam os sistemas licenciados pela MAIS CORPORATIVO para incluir os seus dados pessoais. Em tais sistemas, a MAIS CORPORATIVO estabelece quais são os dados obrigatórios mínimos que precisa receber para dar continuidade à prestação de serviços. Caso o Cliente não os compartilhe seus dados conosco, nós não poderemos seguir com a prestação dos serviços.',
@@ -64,7 +69,24 @@ const POLITICA: Secao[] = [
         'Gestão das viagens corporativas de uma forma geral;',
         'Atendimento no pós-venda para auxiliar na compra de assentos, bagagem, alteração de datas, entre outros;',
         'Tratativas sobre dúvidas, reclamações ou sugestões enviadas nos canais de atendimento;',
+        'Retorno às solicitações de pacotes, hospedagem e orçamentos enviadas pelo portal, inclusive por e-mail, telefone ou WhatsApp;',
+        'Envio de comunicações sobre nossos serviços, eventos e ofertas, por e-mail ou, quando você autorizar, por WhatsApp;',
+        'Análise de audiência do portal e mensuração de campanhas de marketing, para entender como o portal é usado e melhorá-lo;',
         'Controle da performance da MAIS CORPORATIVO e aprimoramento das iniciativas comerciais e promocionais.',
+      ] },
+    ],
+  },
+  {
+    id: 'bases', titulo: 'Bases legais para o tratamento',
+    blocos: [
+      'A MAIS CORPORATIVO trata dados pessoais com fundamento nas hipóteses previstas na Lei nº 13.709/2018 (LGPD), especialmente:',
+      { lista: [
+        'Execução de contrato ou de procedimentos preliminares a ele, a pedido do titular, como a elaboração de orçamentos, reservas e a prestação dos serviços contratados;',
+        'Cumprimento de obrigação legal ou regulatória, como obrigações fiscais e as exigidas por companhias aéreas e autoridades migratórias;',
+        'Legítimo interesse, por exemplo para a análise de audiência do portal, a prevenção a fraudes e o envio de comunicações sobre serviços semelhantes aos já contratados ou solicitados, sempre respeitando seus direitos e expectativas;',
+        'Consentimento, quando exigido, como para o recebimento de mensagens pelo WhatsApp e para cookies não essenciais;',
+        'Exercício regular de direitos em processo judicial, administrativo ou arbitral;',
+        'Proteção do crédito.',
       ] },
     ],
   },
@@ -78,6 +100,7 @@ const POLITICA: Secao[] = [
         'Fornecedores necessários para a prestação dos serviços, tais como hotéis, companhias aéreas e locadoras, a depender do serviço contratado. Há um compartilhamento intenso de dados com tais fornecedores que é essencial para viabilizar a prestação de serviços para o Cliente. Dados sensíveis podem ser compartilhados com tais fornecedores no caso de solicitação de reembolso ou revisão de multa e que esse compartilhamento é necessário para tal reembolso e revisão da multa;',
         'Fornecedores de serviços de valor agregado que o Cliente poderá adquirir (por exemplo, seguro-viagem).',
       ] },
+      '**A MAIS CORPORATIVO não vende, não aluga e não cede dados pessoais de seus Clientes a terceiros para que eles os utilizem para fins próprios.** O compartilhamento ocorre somente quando necessário para a prestação dos serviços contratados, nas hipóteses descritas nesta seção, ou por obrigação legal.',
       'A MAIS CORPORATIVO não tem controle sobre as práticas de proteção de dados que esses fornecedores necessários para a prestação dos serviços e de valor agregado possuem. Assim, é recomendável que o Cliente verifique as respectivas políticas de privacidade para entender como tais fornecedores tratarão os seus dados pessoais.',
       'Além dos fornecedores acima, é possível que a MAIS CORPORATIVO utilize terceiros prestadores de serviço para ajudar a oferecer os seus próprios serviços. Neste caso, tais prestadores não terão qualquer poder de decisão sobre informações pessoais que eles processem em nosso nome de forma independente.',
       'Nós poderemos compartilhar os dados pessoais do Cliente com terceiros (incluindo órgãos governamentais) a fim de responder a investigações, medidas judiciais, processos judiciais ou investigar, impedir ou adotar medidas acerca de atividades ilegais, suspeita de fraude ou situações que envolvam ameaças em potencial à segurança física de qualquer pessoa ou se de outra maneira exigido pela legislação.',
@@ -86,9 +109,19 @@ const POLITICA: Secao[] = [
     ],
   },
   {
+    id: 'cookies', titulo: 'Cookies e tecnologias de medição',
+    blocos: [
+      'Cookies são pequenos arquivos gravados no seu navegador quando você visita um site. Este portal utiliza cookies e tecnologias semelhantes para:',
+      '**Funcionamento do portal.** Guardar informações necessárias durante a sua visita.',
+      '**Análise e mensuração.** Medir as visitas ao portal e os resultados das nossas campanhas de marketing. As ferramentas usadas para isso podem gravar cookies e são tratadas também de acordo com as políticas de privacidade dos respectivos fornecedores.',
+      '**Conteúdo de terceiros.** Algumas páginas exibem conteúdos de outros serviços, como vídeos e imagens. Ao carregar esses conteúdos, o seu navegador se conecta diretamente a esses serviços, que podem gravar cookies próprios.',
+      'Você pode bloquear ou apagar cookies a qualquer momento nas configurações do seu navegador. O bloqueio de cookies de análise não impede o uso do portal, mas alguns recursos e conteúdos de terceiros podem deixar de funcionar.',
+    ],
+  },
+  {
     id: 'exterior', titulo: 'Transferências de informações para fora do Brasil',
     blocos: [
-      'Nós poderemos transferir dados pessoais dos Clientes a prestadores de serviços localizados no exterior, incluindo prestadores de serviços em nuvem. Caso o Cliente contrate serviços de viagem com destino fora do país, será necessário transferir seus dados pessoais para que os fornecedores possam prestar tais serviços. Quando os dados pessoais do Cliente forem transferidos para fora do Brasil, nós adotaremos medidas apropriadas para garantir a proteção adequada de seus dados pessoais em conformidade com os requisitos da legislação aplicável de proteção de dados.',
+      'Nós poderemos transferir dados pessoais dos Clientes a prestadores de serviços localizados no exterior, incluindo prestadores de serviços em nuvem e as ferramentas de análise e de conteúdo citadas nesta Política. Caso o Cliente contrate serviços de viagem com destino fora do país, será necessário transferir seus dados pessoais para que os fornecedores possam prestar tais serviços. Quando os dados pessoais do Cliente forem transferidos para fora do Brasil, nós adotaremos medidas apropriadas para garantir a proteção adequada de seus dados pessoais em conformidade com os requisitos da legislação aplicável de proteção de dados.',
     ],
   },
   {
@@ -97,6 +130,7 @@ const POLITICA: Secao[] = [
       'A MAIS CORPORATIVO se esforça para garantir que os dados pessoais sejam mantidos tão atualizados quanto possível e que dados desnecessários ou excessivos sejam excluídos ou tornados anônimos sempre e assim que possível.',
       'De forma geral, os dados pessoais do Cliente serão retidos pelo tempo necessário para satisfazer a finalidade para a qual foram coletados. Este será, em regra, o período correspondente à celebração do contrato junto às Empresas. Além disso, a MAIS CORPORATIVO poderá reter os dados pessoais do Cliente pelo prazo correspondente à duração de qualquer período de prescrição legal aplicável após o término da relação com o Cliente.',
       'Assim, nós poderemos armazenar e manter as informações e dados pessoais do Cliente enquanto houver relação/vínculo com o Cliente (usuário), para cumprir com obrigações legais ou pelo tempo necessário a preservar os seus interesses.',
+      'Os dados enviados pelos formulários do portal por quem ainda não contratou nossos serviços são mantidos pelo tempo necessário para dar retorno à solicitação e para o envio de comunicações comerciais, até que o titular peça a exclusão ou se descadastre.',
       'O término do tratamento dos dados pessoais do Cliente ocorrerá quando for verificado:',
       { lista: [
         'Que a finalidade pela qual os dados pessoais foram coletados foi alcançada ou que os dados pessoais coletados deixaram de ser necessários ou pertinentes ao alcance da finalidade específica desejada;',
@@ -204,6 +238,7 @@ const FAQ: { p: string; r: Bloco[] }[] = [
   ] },
   { p: 'A MAIS CORPORATIVO pode tratar dados pessoais para fins de marketing?', r: [
     'Sim, desde que em conformidade com a LGPD. A MAIS CORPORATIVO pode tratar dados pessoais para fins de marketing, por exemplo, em atendimento aos seus interesses legítimos, sem solicitar autorização prévia do titular. Este, entretanto, poderá, a qualquer momento, optar por deixar de receber tais comunicações utilizando o mecanismo de descadastramento presente em cada comunicação.',
+    `Mensagens pelo WhatsApp são enviadas apenas a quem autorizou esse contato. Para deixar de recebê-las, basta responder à própria mensagem pedindo o descadastramento ou escrever para o nosso Encarregado pelo e-mail ${EMAIL_DPO}.`,
   ] },
   { p: 'A MAIS CORPORATIVO pode compartilhar dados pessoais com outras empresas?', r: [
     'Sim, a MAIS CORPORATIVO poderá realizar o compartilhamento de dados pessoais com companhias aéreas, hotéis, seguradoras, bem como outros fornecedores, sempre que necessário para a execução dos serviços contratados pelo titular dos dados ou em outros casos previstos na LGPD.',
