@@ -39,7 +39,7 @@ export default function Footer() {
             <div className="border-t border-white/8 px-6 py-6 max-w-[1400px] mx-auto flex flex-col items-center gap-3 text-[12px] text-neutral-600">
                 <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
                     <span className="text-neutral-500 font-bold">© {new Date().getFullYear()} MAIS CORPORATIVO.</span>
-                    <a href="https://maiscorporativo.tur.br/politica-de-privacidade/" target="_blank" rel="noopener noreferrer" className="hover:text-neutral-300 transition-colors">Privacidade</a>
+                    <a href="/privacidade" className="hover:text-neutral-300 transition-colors">Privacidade</a>
                 </div>
                 <p className="text-neutral-700">Produto Mais Corporativo</p>
             </div>

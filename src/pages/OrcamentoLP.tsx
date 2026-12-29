@@ -298,7 +298,7 @@ export default function OrcamentoLP() {
           <p className="max-w-md text-xs leading-relaxed text-white/40 md:text-right">
             © {new Date().getFullYear()} Mais Corporativo, agência de viagens oficial da ABRADILAN.<br />
             Preços e condições sujeitos a disponibilidade e alterações sem prévio aviso.<br />
-            Fotos ilustrativas.
+            Fotos ilustrativas. · <a href="/privacidade" className="underline-offset-4 hover:text-white/70 hover:underline">Política de Privacidade</a>
           </p>
         </div>
       </footer>

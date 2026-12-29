@@ -1338,6 +1338,7 @@ export default function PackageLP() {
         <p style={{ fontSize: isMobile ? 11 : 13, color: '#444', maxWidth: 800, margin: '0 auto', lineHeight: 1.6 }}>
           © Todos os direitos reservados Mais Corporativo - 2026. Somos uma agência de turismo corporativo especializada em pacotes para eventos e feiras de negócios.
         </p>
+        <a href="/privacidade" style={{ display: 'inline-block', marginTop: 10, fontSize: isMobile ? 11 : 13, color: '#666' }}>Política de Privacidade</a>
       </footer>
 
       <style>{`
