@@ -171,7 +171,7 @@ const FAQ: { p: string; r: Bloco[] }[] = [
   ] },
   { p: 'O que muda com a LGPD?', r: [
     'A LGPD introduz um conjunto de direitos, deveres, garantias, vedações e sanções aplicáveis ao tratamento de dados pessoais, além de prever a criação da Autoridade Nacional de Proteção de Dados (“ANPD”), órgão da administração pública federal responsável por assegurar a proteção de dados pessoais e por implementar e fiscalizar o cumprimento da LGPD.',
-    'Por isso, a MAIS CORPORATIVO preparou uma Política de Privacidade, disponível em https://maiscorporativo.tur.br/privacidade, que informa quais dados pessoais são tratados, para quais finalidades, com quem os dados pessoais são compartilhados, dentre outras informações relevantes sobre como o tratamento de dados.',
+    'Por isso, a MAIS CORPORATIVO preparou uma Política de Privacidade, disponível nesta página, que informa quais dados pessoais são tratados, para quais finalidades, com quem os dados pessoais são compartilhados, dentre outras informações relevantes sobre como o tratamento de dados.',
   ] },
   { p: 'Quais são os principais agentes no tratamento de dados pessoais de acordo com a LGPD?', r: [
     'Podemos apontar três agentes: o controlador, o operador e o encarregado (ou Data Protection Officer – DPO).',
@@ -190,7 +190,7 @@ const FAQ: { p: string; r: Bloco[] }[] = [
       'Responsabilidades dos agentes que realizam tratamento; e',
       'Direitos do titular.',
     ] },
-    'Para ter acesso às informações sobre como seus dados são tratados, consulte nossa Política de Privacidade, disponível em https://maiscorporativo.tur.br/privacidade.',
+    'Para ter acesso às informações sobre como seus dados são tratados, consulte nossa Política de Privacidade, disponível nesta página.',
   ] },
   { p: 'Quais são os direitos dos titulares previstos na LGPD?', r: [
     'A LGPD estabelece uma série de direitos para os titulares de dados, dentre os quais destacam-se:',
@@ -207,7 +207,7 @@ const FAQ: { p: string; r: Bloco[] }[] = [
   ] },
   { p: 'A MAIS CORPORATIVO pode compartilhar dados pessoais com outras empresas?', r: [
     'Sim, a MAIS CORPORATIVO poderá realizar o compartilhamento de dados pessoais com companhias aéreas, hotéis, seguradoras, bem como outros fornecedores, sempre que necessário para a execução dos serviços contratados pelo titular dos dados ou em outros casos previstos na LGPD.',
-    'Para mais detalhes sobre como o compartilhamento de dados pessoais é realizado pela MAIS CORPORATIVO, consulte nossa Política de Privacidade, disponível em https://maiscorporativo.tur.br/privacidade.',
+    'Para mais detalhes sobre como o compartilhamento de dados pessoais é realizado pela MAIS CORPORATIVO, consulte nossa Política de Privacidade, disponível nesta página.',
   ] },
   { p: 'Dúvidas', r: [
     `Em caso de quaisquer dúvidas ou esclarecimentos, envie um e-mail para o nosso Encarregado através do endereço eletrônico ${EMAIL_DPO}.`,
